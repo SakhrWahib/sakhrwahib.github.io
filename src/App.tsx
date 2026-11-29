@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
-import { AI, COMMERCE, EXPERIENCE, LINKS, MADAR, STACK, STATS, VIDEOS } from './data'
-
-const Scene = lazy(() => import('./Scene'))
+import { useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
+import { CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
 
 /* ---------------- helpers */
 
-function useReveal() {
+function useReveal(dep: unknown) {
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('[data-reveal]')
+    const els = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.in)')
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -16,23 +14,11 @@ function useReveal() {
             io.unobserve(e.target)
           }
         }),
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
-}
-
-/** mount the 3D scene after first paint so text is interactive immediately */
-function useIdle(delay = 120) {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    const go = () => setReady(true)
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
-    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 900 })
-    else setTimeout(go, delay)
-  }, [delay])
-  return ready
+  }, [dep])
 }
 
 const spotMove = (e: PointerEvent<HTMLElement>) => {
@@ -49,17 +35,20 @@ function Card({ children, className = '' }: { children: ReactNode; className?: s
   )
 }
 
-function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
+function Section({ id, eyebrow, title, sub, children }: { id: string; eyebrow: string; title: ReactNode; sub?: string; children: ReactNode }) {
   return (
-    <div className="mb-12 max-w-3xl" data-reveal>
-      <p className="eyebrow mb-4">{eyebrow}</p>
-      <h2 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
-      {sub ? <p className="mt-5 text-lg leading-relaxed text-mute">{sub}</p> : null}
-    </div>
+    <section id={id} className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-6 py-20 sm:py-24">
+      <div className="mb-10 max-w-3xl" data-reveal>
+        <p className="eyebrow mb-3">{eyebrow}</p>
+        <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{title}</h2>
+        {sub ? <p className="mt-4 text-base leading-relaxed text-mute sm:text-lg">{sub}</p> : null}
+      </div>
+      {children}
+    </section>
   )
 }
 
-const Icon = {
+const I = {
   linkedin: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
       <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
@@ -71,74 +60,46 @@ const Icon = {
     </svg>
   ),
   arrow: (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
       <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  ),
+  check: (
+    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+  ),
+  code: (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <path d="m8 16-4-4 4-4M16 8l4 4-4 4" />
     </svg>
   ),
 }
 
-/* ---------------- terminal */
-
-const LINES = [
-  { p: '$', t: 'whoami' },
-  { p: '>', t: 'sakhr — senior backend developer · e-commerce systems' },
-  { p: '$', t: 'php artisan madar:status' },
-  { p: '>', t: 'tenants ✓  bookings ✓  invoices ✓  ci: passing' },
-  { p: '$', t: 'shopify store:sync --catalog --seo' },
-  { p: '>', t: 'catalog synced · storefront live · couriers routed' },
-]
-
-function Terminal() {
-  const [shown, setShown] = useState(0)
-  const [chars, setChars] = useState(0)
-  useEffect(() => {
-    if (shown >= LINES.length) return
-    const line = LINES[shown].t
-    const fast = LINES[shown].p === '>'
-    const id = setTimeout(
-      () => {
-        if (chars < line.length) setChars(fast ? line.length : chars + 1)
-        else {
-          setShown(shown + 1)
-          setChars(0)
-        }
-      },
-      chars < line.length ? (fast ? 260 : 38) : 360,
-    )
-    return () => clearTimeout(id)
-  }, [shown, chars])
-
-  return (
-    <div className="glass w-full overflow-hidden rounded-2xl shadow-[0_30px_80px_-30px_rgb(125_211_252/0.35)]">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-        <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-        <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-        <span className="ml-3 font-mono text-xs text-mute">~/sakhr — zsh</span>
-      </div>
-      <pre className="min-h-[13.5rem] p-5 font-mono text-[13px] leading-7 whitespace-pre-wrap">
-        {LINES.slice(0, shown + 1).map((l, i) => {
-          const text = i < shown ? l.t : l.t.slice(0, chars)
-          return (
-            <div key={i} className={l.p === '>' ? 'text-emerald-300/90' : 'text-slate-200'}>
-              <span className={l.p === '$' ? 'text-violet' : 'text-cyan'}>{l.p} </span>
-              {text}
-              {i === shown && shown < LINES.length ? <span className="caret ml-0.5" /> : null}
-            </div>
-          )
-        })}
-        {shown >= LINES.length ? (
-          <div>
-            <span className="text-violet">$ </span>
-            <span className="caret" />
-          </div>
-        ) : null}
-      </pre>
-    </div>
-  )
+const OFFER_ICON: Record<string, ReactNode> = {
+  backend: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" />
+      <path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6" />
+    </svg>
+  ),
+  'commerce-dev': (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M4 7h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7z" />
+      <path d="M9 7V5.5a3 3 0 0 1 6 0V7M10 12l-2 2 2 2M14 12l2 2-2 2" />
+    </svg>
+  ),
+  'commerce-ops': (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M3 17h2l1.5-9h11L19 17h2M6.5 8 8 4h8l1.5 4" />
+      <circle cx="8" cy="19" r="1.6" />
+      <circle cx="16" cy="19" r="1.6" />
+      <path d="M10 12h4" />
+    </svg>
+  ),
 }
 
-/* ---------------- sections */
+/* ---------------- nav */
 
 function Nav() {
   const [solid, setSolid] = useState(false)
@@ -148,391 +109,441 @@ function Nav() {
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
+  const links = [
+    ['services', 'Services'],
+    ['work', 'Work'],
+    ['experience', 'Experience'],
+    ['certificates', 'Certificates'],
+  ]
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${solid ? 'py-3' : 'py-5'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 px-4 transition-all duration-500 ${solid ? 'py-3' : 'py-5'}`}>
       <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-2.5 transition-all duration-500 ${solid ? 'glass' : ''}`}>
-        <a href="#top" className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight">
-          <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-white/5 ring-1 ring-white/10">
-            <span className="absolute h-5 w-5 rounded-full border-2 border-cyan/80" />
-            <span className="absolute h-2 w-7 -rotate-[25deg] rounded-full border border-violet/80" />
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-          </span>
-          Sakhr<span className="text-mute">.dev</span>
+        <a href="#top" className="font-display text-lg font-semibold tracking-tight">
+          Sakhr<span className="gradient-text">.</span>
         </a>
-        <div className="hidden items-center gap-8 text-sm text-mute md:flex">
-          <a className="transition hover:text-white" href="#madar">Madar</a>
-          <a className="transition hover:text-white" href="#commerce">Commerce</a>
-          <a className="transition hover:text-white" href="#ai">AI</a>
-          <a className="transition hover:text-white" href="#stack">Stack</a>
+        <div className="hidden items-center gap-7 text-sm text-mute md:flex">
+          {links.map(([id, label]) => (
+            <a key={id} className="transition hover:text-white" href={`#${id}`}>
+              {label}
+            </a>
+          ))}
         </div>
-        <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost !px-4 !py-2 text-sm">
-          {Icon.linkedin}
-          <span className="hidden sm:inline">LinkedIn</span>
+        <a href="#contact" className="btn btn-primary !px-4 !py-2 text-sm">
+          Contact
         </a>
       </nav>
     </header>
   )
 }
 
+/* ---------------- hero */
+
 function Hero() {
   return (
-    <section id="top" className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-6 pt-28 pb-16">
-      <div className="max-w-3xl">
-        <div className="hero-in mb-8 inline-flex items-center gap-3 rounded-full border border-line bg-white/[0.03] px-4 py-2 text-sm text-mute backdrop-blur">
-          <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
-          Open to senior roles · Riyadh, Saudi Arabia
-        </div>
-        <h1 style={{ ['--d' as string]: '80ms' }} className="hero-in font-display text-[clamp(2.8rem,8vw,6.2rem)] leading-[0.95] font-semibold tracking-[-0.04em]">
-          Senior Backend
-          <br />
-          Developer
-          <span className="block text-[0.5em] leading-[1.25] tracking-[-0.02em]">
-            <span className="text-mute">· </span>
-            <span className="gradient-text">E-commerce Systems</span>
-          </span>
-        </h1>
-        <p style={{ ['--d' as string]: '160ms' }} className="hero-in mt-8 max-w-2xl text-lg leading-relaxed text-mute sm:text-xl">
-          I build <span className="text-white">Laravel backends</span> and run <span className="text-white">real e-commerce systems</span> — from a
-          multi-tenant SaaS to live stores on Shopify, Salla and Zid — engineered fast and carefully with AI.
-        </p>
-        <div style={{ ['--d' as string]: '240ms' }} className="hero-in mt-10 flex flex-wrap gap-3">
-          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-primary">
-            {Icon.linkedin} Connect on LinkedIn
-          </a>
-          <a href="#madar" className="btn btn-ghost">
-            Explore Madar {Icon.arrow}
-          </a>
-          <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
-            {Icon.github} GitHub
-          </a>
-        </div>
-      </div>
-
-      <div className="mt-16 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-        <div className="hero-in" style={{ ['--d' as string]: '320ms' }}>
-          <Terminal />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          {STATS.map((s, i) => (
-            <div key={s.label} className="hero-in" style={{ ['--d' as string]: `${380 + i * 70}ms` }}>
-              <Card className="p-5">
-                <div className="font-display text-4xl font-semibold tracking-tight">
-                  <span className="gradient-text">{s.value}</span>
-                </div>
-                <div className="mt-1 text-sm text-mute">{s.label}</div>
-              </Card>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <a href="#stackline" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] text-mute sm:flex">
-        SCROLL
-        <span className="h-10 w-px animate-pulse bg-gradient-to-b from-cyan to-transparent" />
-      </a>
-    </section>
-  )
-}
-
-function Marquee() {
-  const items = ['Laravel', 'PHP 8.3', 'MySQL', 'Redis', 'Docker', 'GitHub Actions', 'Shopify', 'Salla', 'Zid', 'React', 'TypeScript', 'Claude Code', 'ElevenLabs', 'Remotion']
-  return (
-    <div id="stackline" className="marquee relative z-10 overflow-hidden border-y border-line bg-ink/40 py-5 backdrop-blur">
-      <div className="marquee-track flex w-max gap-12 font-display text-xl text-mute">
-        {[...items, ...items].map((t, i) => (
-          <span key={i} className="flex items-center gap-12 whitespace-nowrap">
-            {t}
-            <span className="text-violet/60">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function OrbitFlow() {
-  const R = 42 // % radius
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[420px]">
-      <div className="absolute inset-[8%] rounded-full border border-dashed border-white/10" />
-      <div className="absolute inset-[22%] rounded-full border border-white/5" />
-      <div className="absolute inset-[34%] grid place-items-center rounded-full bg-gradient-to-br from-cyan/20 to-violet/25 text-center shadow-[0_0_80px_rgb(125_211_252/0.35)] ring-1 ring-white/15 backdrop-blur">
+    <section id="top" className="relative z-10 mx-auto max-w-6xl px-6 pt-32 pb-16 sm:pt-40">
+      <div className="grid items-center gap-12 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <div className="font-display text-3xl font-semibold">{MADAR.arabic}</div>
-          <div className="mt-1 font-mono text-[10px] tracking-[0.25em] text-cyan">MULTI-TENANT CORE</div>
-        </div>
-      </div>
-      <div className="orbit absolute inset-0">
-        {MADAR.flow.map((step, i) => {
-          const a = (i / MADAR.flow.length) * Math.PI * 2 - Math.PI / 2
-          return (
-            <div key={step} className="absolute" style={{ left: `${50 + Math.cos(a) * R}%`, top: `${50 + Math.sin(a) * R}%`, transform: 'translate(-50%,-50%)' }}>
-              <div className="orbit-item">
-                <div className={`glass rounded-full px-4 py-2 font-mono text-xs tracking-widest ${i < 3 ? 'text-cyan' : 'text-gold'}`}>{step.toUpperCase()}</div>
+          <div className="hero-in mb-7 flex items-center gap-4">
+            <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={72} height={72} className="h-[72px] w-[72px] rounded-2xl object-cover ring-1 ring-white/15" />
+            <div>
+              <div className="font-display text-xl font-semibold">{PROFILE.name}</div>
+              <div className="mt-1 inline-flex items-center gap-2 text-sm text-mute">
+                <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
+                Open to work · {PROFILE.location}
               </div>
             </div>
-          )
-        })}
+          </div>
+          <h1 style={{ ['--d' as string]: '80ms' }} className="hero-in font-display text-[clamp(2.5rem,6.4vw,4.9rem)] leading-[1] font-semibold tracking-[-0.035em]">
+            {PROFILE.title}
+            <span className="mt-2 block text-[0.62em] tracking-[-0.02em]">
+              <span className="text-mute">· </span>
+              <span className="gradient-text">{PROFILE.focus}</span>
+            </span>
+          </h1>
+          <p style={{ ['--d' as string]: '160ms' }} className="hero-in mt-7 max-w-2xl text-lg leading-relaxed text-mute">
+            {PROFILE.summary}
+          </p>
+          <div style={{ ['--d' as string]: '240ms' }} className="hero-in mt-9 flex flex-wrap gap-3">
+            <a href="#work" className="btn btn-primary">
+              See my work {I.arrow}
+            </a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost">
+              {I.linkedin} LinkedIn
+            </a>
+            <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
+              {I.github} GitHub
+            </a>
+          </div>
+        </div>
+
+        <div style={{ ['--d' as string]: '300ms' }} className="hero-in">
+          <Card className="p-7">
+            <p className="eyebrow mb-5">At a glance</p>
+            <dl className="divide-y divide-white/[0.07]">
+              {PROFILE.facts.map((f) => (
+                <div key={f.k} className="flex items-center justify-between gap-6 py-3.5">
+                  <dt className="text-sm text-mute">{f.k}</dt>
+                  <dd className="text-right font-medium">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs">
+              {OFFERS.map((o) => (
+                <a key={o.id} href="#services" className="rounded-xl bg-white/[0.04] px-2 py-3 text-slate-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.08]">
+                  <span className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan/20 to-violet/25 text-cyan">{OFFER_ICON[o.id]}</span>
+                  {o.title.split(',')[0]}
+                </a>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- services */
+
+function Services() {
+  return (
+    <Section
+      id="services"
+      eyebrow="01 — What I do"
+      title={
+        <>
+          Three ways I can help your company. <span className="gradient-text">One engineer.</span>
+        </>
+      }
+      sub="Backend engineering, building stores, and running them — I've done all three in production, so I understand both the code and the business behind it."
+    >
+      <div className="grid gap-5 lg:grid-cols-3">
+        {OFFERS.map((o, i) => (
+          <div key={o.id} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
+            <Card className="flex h-full flex-col p-7">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-cyan/20 to-violet/25 text-cyan ring-1 ring-white/10">{OFFER_ICON[o.id]}</span>
+                <span className="font-mono text-[11px] tracking-[0.14em] text-gold uppercase">{o.tag}</span>
+              </div>
+              <h3 className="mt-5 font-display text-2xl font-semibold">{o.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-mute">{o.lead}</p>
+              <ul className="mt-5 space-y-2.5 text-sm text-slate-200">
+                {o.points.map((p) => (
+                  <li key={p} className="flex gap-2.5">
+                    <span className="text-cyan">{I.check}</span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        ))}
+      </div>
+      <p data-reveal className="mt-6 text-center text-sm text-mute">
+        Also: modern websites in <span className="text-white">React &amp; TypeScript</span> — like this one.
+      </p>
+    </Section>
+  )
+}
+
+/* ---------------- work */
+
+const KINDS = ['All', 'Backend', 'E-commerce', 'Web'] as const
+type Kind = (typeof KINDS)[number]
+
+function MadarArt() {
+  return (
+    <div className="relative grid h-full w-full place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_45%,rgb(125_211_252/0.25),transparent_55%),linear-gradient(135deg,#0d1030,#160f2e)]">
+      <div className="absolute aspect-square h-[70%] rounded-full border border-cyan/30" />
+      <div className="absolute aspect-[2.6] h-[46%] -rotate-[22deg] rounded-[50%] border border-violet/50" />
+      <div className="absolute aspect-square h-[92%] rounded-full border border-dashed border-white/10" />
+      <div className="relative text-center">
+        <div className="font-display text-5xl font-semibold">مَدار</div>
+        <div className="mt-2 font-mono text-[10px] tracking-[0.3em] text-cyan">EVERY BUSINESS IN ONE ORBIT</div>
       </div>
     </div>
   )
 }
 
-function Madar() {
+function WorkCard({ w }: { w: Work }) {
   return (
-    <section id="madar" className="relative z-10 mx-auto max-w-6xl px-6 py-32">
-      <SectionHead
-        eyebrow="01 — Flagship SaaS · built by me"
-        title={
-          <>
-            {MADAR.name} <span className="text-mute">—</span> <span className="gradient-text">{MADAR.tagline}</span>
-          </>
-        }
-        sub={MADAR.summary}
-      />
-      <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        <div data-reveal>
-          <OrbitFlow />
+    <Card className="group flex h-full flex-col overflow-hidden">
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-ink-2">
+        {w.img ? (
+          <img src={w.img} alt={w.title} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]" />
+        ) : (
+          <MadarArt />
+        )}
+        <span className="absolute top-3 left-3 rounded-full bg-ink/80 px-3 py-1 font-mono text-[10px] tracking-widest text-cyan uppercase ring-1 ring-white/10 backdrop-blur">{w.kind}</span>
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <p className="font-mono text-[11px] tracking-wider text-gold uppercase">{w.role}</p>
+        <h3 className="mt-2 font-display text-lg leading-snug font-semibold">{w.title}</h3>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-mute">{w.text}</p>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {w.stack.map((s) => (
+            <span key={s} className="rounded-md bg-white/[0.04] px-2 py-1 font-mono text-[11px] text-slate-300 ring-1 ring-white/[0.06]">
+              {s}
+            </span>
+          ))}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {MADAR.highlights.map((h, i) => (
-            <div key={h.title} data-reveal style={{ ['--d' as string]: `${i * 60}ms` }}>
-              <Card className="h-full p-6">
-                <h3 className="font-display text-lg font-semibold">{h.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mute">{h.text}</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {w.live ? (
+            <a href={w.live} target="_blank" rel="noreferrer" className="btn btn-primary !px-4 !py-2 text-xs">
+              Live site {I.arrow}
+            </a>
+          ) : null}
+          {w.code ? (
+            <a href={w.code} target="_blank" rel="noreferrer" className="btn btn-ghost !px-4 !py-2 text-xs">
+              {I.code} Source
+            </a>
+          ) : null}
+          {w.soon ? <span className="rounded-full border border-dashed border-white/20 px-4 py-2 text-xs text-mute">Live demo — link coming soon</span> : null}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function WorkSection({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }) {
+  const list = useMemo(() => (kind === 'All' ? WORK : WORK.filter((w) => w.kind === kind)), [kind])
+  return (
+    <Section
+      id="work"
+      eyebrow="02 — Selected work"
+      title={
+        <>
+          Real projects, <span className="gradient-text">live links.</span>
+        </>
+      }
+      sub="Systems, stores and websites I built for companies and clients — open them and see for yourself."
+    >
+      <div data-reveal className="mb-8 inline-flex flex-wrap gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/[0.07]">
+        {KINDS.map((k) => (
+          <button
+            key={k}
+            onClick={() => setKind(k)}
+            className={`rounded-full px-4 py-2 text-sm transition ${kind === k ? 'bg-gradient-to-r from-cyan to-violet font-semibold text-ink' : 'text-mute hover:text-white'}`}
+          >
+            {k}
+            <span className="ml-1.5 opacity-60">{k === 'All' ? WORK.length : WORK.filter((w) => w.kind === k).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((w, i) => (
+          <div key={w.title} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
+            <WorkCard w={w} />
+          </div>
+        ))}
+      </div>
+
+      {kind === 'All' || kind === 'E-commerce' ? (
+        <div data-reveal className="mt-10">
+          <Card className="grid items-center gap-8 p-7 md:grid-cols-[1fr_auto]">
+            <div>
+              <p className="font-mono text-[11px] tracking-wider text-gold uppercase">Store marketing · built in code</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold">AI video ads for Cat Shoo</h3>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-mute">
+                Vertical ads made from the real store: scenes in React (Remotion), Saudi voice-over generated with ElevenLabs, word-timed captions with Whisper.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              {VIDEOS.map((v) => (
+                <figure key={v.src} className="w-[150px] sm:w-[170px]">
+                  <video className="aspect-[9/16] w-full rounded-2xl bg-black object-cover ring-1 ring-white/10" src={v.src} poster={v.poster} preload="none" controls playsInline />
+                  <figcaption className="mt-2 text-center font-mono text-[10px] text-mute">{v.title}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </Card>
+        </div>
+      ) : null}
+    </Section>
+  )
+}
+
+/* ---------------- experience + education */
+
+function ExperienceSection() {
+  return (
+    <Section id="experience" eyebrow="03 — Experience & education" title="Where I’ve built and what I studied.">
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <ol className="relative ml-2 border-l border-white/10">
+          {EXPERIENCE.map((e, i) => (
+            <li key={e.role} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }} className="relative mb-5 pl-7 last:mb-0">
+              <span className={`absolute top-6 -left-[7px] h-3.5 w-3.5 rounded-full ring-4 ring-ink ${i === 0 ? 'pulse-dot bg-emerald-400' : 'bg-violet'}`} />
+              <Card className="p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-lg font-semibold">{e.role}</h3>
+                  <span className="font-mono text-[11px] tracking-widest text-gold">{e.when.toUpperCase()}</span>
+                </div>
+                <p className="mt-1 text-sm text-cyan">{e.org}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-mute">{e.text}</p>
+              </Card>
+            </li>
+          ))}
+        </ol>
+        <div className="space-y-5">
+          {EDUCATION.map((ed, i) => (
+            <div key={ed.title} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
+              <Card className="p-6">
+                <div className="flex items-start gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-gold/30 to-violet/20 text-gold ring-1 ring-white/10">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M2 9l10-5 10 5-10 5-10-5z" />
+                      <path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold">{ed.title}</h3>
+                    <p className="mt-1 text-sm text-mute">{ed.org}</p>
+                    <p className="mt-1 font-mono text-xs text-gold">{ed.year}</p>
+                  </div>
+                </div>
               </Card>
             </div>
           ))}
-        </div>
-      </div>
-      <div data-reveal className="mt-10 flex flex-wrap items-center gap-2">
-        {MADAR.stack.map((s) => (
-          <span key={s} className="rounded-full border border-line bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300">
-            {s}
-          </span>
-        ))}
-        <span className="ml-auto font-mono text-xs text-mute">Private repository · live demo on request</span>
-      </div>
-    </section>
-  )
-}
-
-function Commerce() {
-  return (
-    <section id="commerce" className="relative z-10 mx-auto max-w-6xl px-6 py-32">
-      <SectionHead
-        eyebrow="02 — E-commerce Systems"
-        title={
-          <>
-            I don&apos;t just build stores.
-            <br />
-            <span className="gradient-text">I run one in production.</span>
-          </>
-        }
-        sub={COMMERCE.summary}
-      />
-
-      <div data-reveal>
-        <Card className="mb-6 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <p className="eyebrow !text-gold">Live case study</p>
-              <h3 className="mt-2 font-display text-3xl font-semibold">{COMMERCE.store}</h3>
-              <p className="mt-1 text-mute">Pet supplies · Riyadh · same-day delivery + nationwide shipping</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              {COMMERCE.platforms.map((p) => (
-                <span key={p} className="rounded-full border border-line px-4 py-2 font-display text-sm">
-                  {p}
-                </span>
-              ))}
-              <a href={LINKS.store} target="_blank" rel="noreferrer" className="btn btn-primary">
-                Visit {COMMERCE.url} {Icon.arrow}
-              </a>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {COMMERCE.services.map((s, i) => (
-          <div key={s.title} data-reveal style={{ ['--d' as string]: `${i * 60}ms` }}>
-            <Card className="h-full p-6">
-              <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-cyan/20 to-violet/20 text-cyan ring-1 ring-white/10">{s.icon}</div>
-              <h3 className="font-display text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-mute">{s.text}</p>
-            </Card>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Experience() {
-  return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-      <SectionHead
-        eyebrow="03 — Experience"
-        title={
-          <>
-            Backend developer &amp; system analyst. <span className="gradient-text">Now owning commerce end-to-end.</span>
-          </>
-        }
-      />
-      <ol className="relative ml-3 border-l border-white/10">
-        {EXPERIENCE.map((e, i) => (
-          <li key={e.role} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }} className="relative mb-6 pl-8 last:mb-0">
-            <span className={`absolute top-7 -left-[7px] h-3.5 w-3.5 rounded-full ring-4 ring-ink ${i === 0 ? 'pulse-dot bg-emerald-400' : 'bg-violet'}`} />
+          <div data-reveal>
             <Card className="p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-xl font-semibold">{e.role}</h3>
-                <span className="font-mono text-xs tracking-widest text-gold">{e.when.toUpperCase()}</span>
-              </div>
-              <p className="mt-1 text-sm text-cyan">{e.org}</p>
-              <p className="mt-3 text-sm leading-relaxed text-mute">{e.text}</p>
-            </Card>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function Videos() {
-  return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-      <SectionHead
-        eyebrow="04 — Campaigns, rendered in code"
-        title={
-          <>
-            Ads that ship like software. <span className="gradient-text">Voiced by AI.</span>
-          </>
-        }
-        sub="Every frame is a React component (Remotion), the store is captured live with Playwright and the Saudi voice-over is generated with ElevenLabs — then timed word by word with Whisper."
-      />
-      <div className="grid gap-6 sm:grid-cols-2 lg:max-w-4xl">
-        {VIDEOS.map((v, i) => (
-          <div key={v.src} data-reveal style={{ ['--d' as string]: `${i * 90}ms` }}>
-            <Card className="p-3">
-              <video className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" src={v.src} poster={v.poster} preload="none" controls playsInline />
-              <div className="px-2 pt-4 pb-2">
-                <h3 className="font-display text-lg font-semibold">{v.title}</h3>
-                <p className="mt-1 font-mono text-xs text-mute">{v.meta}</p>
-              </div>
-            </Card>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function AISection() {
-  return (
-    <section id="ai" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-      <SectionHead
-        eyebrow="05 — AI-augmented engineering"
-        title={
-          <>
-            Faster delivery. <span className="gradient-text">Same engineering standards.</span>
-          </>
-        }
-        sub="AI is part of my toolchain, not a replacement for judgement: I design, review and test everything that reaches production."
-      />
-      <div className="grid gap-4 md:grid-cols-3">
-        {AI.map((a, i) => (
-          <div key={a.title} data-reveal style={{ ['--d' as string]: `${i * 70}ms` }}>
-            <Card className="h-full p-7">
-              <div className="mb-5 font-mono text-xs text-violet">0{i + 1}</div>
-              <h3 className="font-display text-xl font-semibold">{a.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-mute">{a.text}</p>
-            </Card>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Stack() {
-  return (
-    <section id="stack" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-      <SectionHead eyebrow="06 — Stack" title="Tools I use to ship." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {STACK.map((g, i) => (
-          <div key={g.group} data-reveal style={{ ['--d' as string]: `${i * 50}ms` }}>
-            <Card className="h-full p-6">
-              <p className="eyebrow mb-4">{g.group}</p>
-              <div className="flex flex-wrap gap-2">
-                {g.items.map((t) => (
-                  <span key={t} className="rounded-lg bg-white/[0.04] px-3 py-1.5 text-sm text-slate-200 ring-1 ring-white/[0.06]">
-                    {t}
-                  </span>
+              <p className="eyebrow mb-4">Skills</p>
+              <div className="space-y-3">
+                {SKILLS.map((g) => (
+                  <div key={g.group} className="flex gap-3 text-sm">
+                    <span className="w-24 shrink-0 text-mute">{g.group}</span>
+                    <span className="text-slate-200">{g.items.join(' · ')}</span>
+                  </div>
                 ))}
               </div>
             </Card>
           </div>
-        ))}
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }
 
+/* ---------------- certificates */
+
+function Certificates({ open }: { open: (src: string, title: string) => void }) {
+  const groups = ['Laravel', 'Engineering', 'Frontend'] as const
+  return (
+    <Section
+      id="certificates"
+      eyebrow="04 — Certificates"
+      title={
+        <>
+          Always learning. <span className="gradient-text">Verified.</span>
+        </>
+      }
+      sub="IBM, Infosec (Coursera), Udemy and more — click any certificate to view it."
+    >
+      <div className="space-y-8">
+        {groups.map((g) => (
+          <div key={g}>
+            <p data-reveal className="mb-3 font-mono text-xs tracking-[0.2em] text-mute uppercase">
+              {g}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {CERTS.filter((c) => c.group === g).map((c, i) => (
+                <button key={c.title} data-reveal style={{ ['--d' as string]: `${(i % 3) * 60}ms` }} onClick={() => open(c.img, c.title)} className="text-left">
+                  <Card className="flex items-center gap-4 p-3 pr-5 transition hover:-translate-y-0.5">
+                    <img src={c.img} alt="" loading="lazy" decoding="async" className="h-14 w-20 shrink-0 rounded-lg bg-white object-cover object-top ring-1 ring-white/10" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold">{c.title}</div>
+                      <div className="mt-0.5 text-xs text-mute">
+                        {c.org}
+                        {c.year ? ` · ${c.year}` : ''}
+                      </div>
+                    </div>
+                  </Card>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+function Lightbox({ item, close }: { item: { src: string; title: string } | null; close: () => void }) {
+  useEffect(() => {
+    if (!item) return
+    const on = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [item, close])
+  if (!item) return null
+  return (
+    <div role="dialog" aria-modal="true" aria-label={item.title} onClick={close} className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4 backdrop-blur-sm">
+      <figure className="max-h-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+        <img src={item.src} alt={item.title} className="max-h-[80vh] w-auto rounded-2xl bg-white shadow-2xl" />
+        <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm text-slate-200">
+          {item.title}
+          <button onClick={close} className="btn btn-ghost !px-4 !py-1.5 text-xs">
+            Close
+          </button>
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
+
+/* ---------------- contact */
+
 function Contact() {
   return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 pt-16 pb-24">
+    <section id="contact" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-6 pt-10 pb-20">
       <div data-reveal>
-        <Card className="overflow-hidden p-10 text-center sm:p-16">
+        <Card className="overflow-hidden p-10 text-center sm:p-14">
           <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-violet/20 blur-3xl" />
-          <p className="eyebrow">Let&apos;s build</p>
-          <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-6xl">
-            Need a backend that <span className="gradient-text">sells?</span>
+          <p className="eyebrow">Let&apos;s work together</p>
+          <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+            Backend · E-commerce · <span className="gradient-text">Store operations</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-mute">Senior backend roles, e-commerce platforms and SaaS teams in Riyadh or remote.</p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <p className="mx-auto mt-5 max-w-xl text-mute">Open to full-time roles in Riyadh and remote. The fastest way to reach me is LinkedIn.</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
             <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-primary">
-              {Icon.linkedin} Message me on LinkedIn
+              {I.linkedin} Message me on LinkedIn
             </a>
             <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
-              {Icon.github} github.com/SakhrWahib
+              {I.github} github.com/SakhrWahib
             </a>
           </div>
         </Card>
       </div>
-      <footer className="mt-12 flex flex-col items-center justify-between gap-3 text-xs text-mute sm:flex-row">
+      <footer className="mt-10 flex flex-col items-center justify-between gap-3 text-xs text-mute sm:flex-row">
         <span>© {new Date().getFullYear()} Sakhr Wahib · Riyadh</span>
-        <span className="font-mono">React · TypeScript · Three.js (GLSL) · Vite · GitHub Actions</span>
+        <span className="font-mono">Built with React · TypeScript · Tailwind · Vite</span>
       </footer>
     </section>
   )
 }
 
 export default function App() {
-  useReveal()
-  const idle = useIdle()
-  const main = useRef<HTMLElement>(null)
+  const [kind, setKind] = useState<Kind>('All')
+  const [box, setBox] = useState<{ src: string; title: string } | null>(null)
+  useReveal(kind)
   return (
     <>
-      {idle ? (
-        <Suspense fallback={null}>
-          <Scene />
-        </Suspense>
-      ) : null}
-      <div className="scrim" aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="gridlines" aria-hidden="true" />
       <Nav />
-      <main ref={main} className="relative z-10">
+      <main className="relative z-10">
         <Hero />
-        <Marquee />
-        <Madar />
-        <Commerce />
-        <Experience />
-        <Videos />
-        <AISection />
-        <Stack />
+        <Services />
+        <WorkSection kind={kind} setKind={setKind} />
+        <ExperienceSection />
+        <Certificates open={(src, title) => setBox({ src, title })} />
         <Contact />
       </main>
+      <Lightbox item={box} close={() => setBox(null)} />
     </>
   )
 }

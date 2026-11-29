@@ -4,17 +4,16 @@ Personal site of **Sakhr Wahib — Senior Backend Developer · E-commerce System
 
 **Live:** https://sakhrwahib.github.io
 
-## Stack
-- **React 19 + TypeScript**, built with **Vite**
-- **Three.js** with custom **GLSL shaders**: ~14k GPU-animated particles on orbital rings, a fresnel core and a scrolling grid floor, in a single lazily loaded chunk
-- **Tailwind CSS 4**, self-hosted variable fonts
-- Deployed by **GitHub Actions** to GitHub Pages on every push to `main`
+## What's inside
+- **Services** — backend development, e-commerce development, and full store management, clearly separated
+- **Selected work** — 10 real projects with live links / source, filterable by Backend, E-commerce and Web
+- **Experience & education**, **certificates** (IBM, Infosec, Udemy, KorsatCode) with a viewer, skills and contact
 
-## Performance choices
-- The 3D scene loads after first paint (`requestIdleCallback` + dynamic import), so the page is interactive immediately
-- Pixel ratio capped at 1.5, rendering pauses when the tab is hidden, and a single still frame for `prefers-reduced-motion`
-- The hero animates with pure CSS; the rest reveals on scroll with `IntersectionObserver`
-- Videos use `preload="none"` with posters and `faststart` MP4s
+## Stack
+- **React 19 + TypeScript**, built with **Vite**, styled with **Tailwind CSS 4**
+- Calm animated background in pure CSS (no WebGL) — ~77 KB of JS gzipped
+- WebP images, lazy-loaded; videos with `preload="none"`
+- Deployed by **GitHub Actions** to GitHub Pages on every push to `main`
 
 ## Run locally
 ```bash

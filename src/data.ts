@@ -1,53 +1,173 @@
 export const LINKS = {
-  linkedin: 'https://www.linkedin.com/in/sakhr-wahib-ali',
+  linkedin: 'https://www.linkedin.com/in/sakhr-wahib-ali/',
   github: 'https://github.com/SakhrWahib',
   store: 'https://catshoop1.com',
 }
 
-export const STATS = [
-  { value: '4+', label: 'Years building backends' },
-  { value: '3', label: 'Commerce platforms' },
-  { value: '1', label: 'Multi-tenant SaaS shipped' },
-  { value: '24/7', label: 'Live store in production' },
+export const PROFILE = {
+  name: 'Sakhr Wahib',
+  title: 'Senior Backend Developer',
+  focus: 'E-commerce Systems',
+  location: 'Riyadh, Saudi Arabia',
+  summary:
+    'Backend developer with 4+ years building Laravel systems and APIs — and the rare part: I also build, integrate and run real e-commerce stores on Shopify, Salla and Zid. I can join a software team as a backend engineer, an e-commerce company as a store developer, or own a store’s operations end-to-end.',
+  facts: [
+    { k: 'Experience', v: '4+ years' },
+    { k: 'Core', v: 'PHP · Laravel · REST APIs' },
+    { k: 'Commerce', v: 'Shopify · Salla · Zid' },
+    { k: 'Degree', v: 'B.Sc. Computer Information Systems' },
+  ],
+}
+
+/** The three clear offers — what a company gets when it hires me */
+export const OFFERS = [
+  {
+    id: 'backend',
+    tag: 'For software companies',
+    title: 'Backend Development',
+    lead: 'Laravel systems and APIs that are secure, tested and ready to scale.',
+    points: [
+      'REST APIs, authentication & roles (Sanctum, multi-auth)',
+      'Database design — MySQL, PostgreSQL, Redis',
+      'Real-time features — WebSockets, Pusher, Echo',
+      'Security hardening, code reviews, CI/CD with GitHub Actions',
+      'System analysis: requirements → architecture → delivery',
+    ],
+  },
+  {
+    id: 'commerce-dev',
+    tag: 'For e-commerce companies & agencies',
+    title: 'E-commerce Development',
+    lead: 'I build and customise the store itself — not just the products in it.',
+    points: [
+      'Theme development & customisation (Shopify Liquid, Salla, Zid)',
+      'Custom features, landing pages and conversion-focused product pages',
+      'Integrations: shipping carriers, payment gateways, apps & APIs',
+      'Catalog automation through the Shopify Admin GraphQL API',
+      'Multi-vendor marketplaces and booking systems on Laravel',
+    ],
+  },
+  {
+    id: 'commerce-ops',
+    tag: 'For brands & store owners',
+    title: 'Store Management, end-to-end',
+    lead: 'I run a live store day to day — from listing a product to the order reaching the customer.',
+    points: [
+      'Product listing, pricing, inventory, SEO and offers',
+      'Order handling, shipping companies and tracking',
+      'Courier route planning for same-day delivery in Riyadh',
+      'Marketing campaigns, discount codes and results tracking',
+      'AI-produced video ads (Remotion + ElevenLabs voice-over)',
+    ],
+  },
 ]
 
-export const MADAR = {
-  name: 'Madar',
-  arabic: 'مَدار',
-  tagline: 'Every business in one orbit.',
-  summary:
-    'A multi-tenant booking & operations platform for salons, clinics, car washes and pet groomers. Customers book and pay; the business confirms, schedules, invoices and grows — from one core.',
-  flow: ['Book', 'Pay', 'Confirm', 'Schedule', 'Invoice', 'Grow'],
-  highlights: [
-    { title: 'Multi-tenant core', text: 'Per-tenant branding, settings and bank details, isolated data and a shared, upgradeable codebase.' },
-    { title: 'Laravel 13 upgrade', text: 'Migrated to Laravel 13 / PHP 8.3 with Carbon 3-safe time rules (e.g. 24h cancellation policy).' },
-    { title: 'Security hardening', text: 'Closed a path-traversal leak, removed public Artisan/repair routes and hard-coded keys, cleaned git history.' },
-    { title: 'CI on every push', text: 'GitHub Actions installs on MySQL 8, builds Vite assets and smoke-tests every GET route as guest and admin.' },
-    { title: 'Auth & API', text: 'OTP sign-in, Sanctum API, coupons and booking rules designed as clean, testable services.' },
-    { title: 'Payments-ready', text: 'Bank-transfer flow per tenant today; gateway integration (Moyasar / Tap) designed as the next module.' },
-  ],
-  stack: ['Laravel 13', 'PHP 8.3', 'MySQL 8', 'Sanctum', 'PHPUnit', 'Vite', 'Tailwind', 'GitHub Actions'],
+export type Work = {
+  title: string
+  kind: 'Backend' | 'E-commerce' | 'Web'
+  role: string
+  text: string
+  stack: string[]
+  img?: string
+  live?: string
+  code?: string
+  soon?: boolean
+  featured?: boolean
 }
 
-export const COMMERCE = {
-  store: 'Cat Shoo',
-  url: 'catshoop1.com',
-  summary:
-    'I run the engineering and operations side of a live pet-supplies store in Riyadh — the storefront, the catalog, shipping and the campaigns that sell it.',
-  platforms: ['Shopify', 'Salla', 'Zid'],
-  services: [
-    { icon: '◆', title: 'Theme engineering', text: 'Custom storefront sections, mobile navigation and conversion-focused product pages in Liquid.' },
-    { icon: '▣', title: 'Catalog at scale', text: 'Products, variants, inventory and SEO managed through the Admin GraphQL API — not by hand.' },
-    { icon: '➜', title: 'Shipping integrations', text: 'Same-day local couriers in Riyadh and national carriers with tracking for every other city.' },
-    { icon: '⌖', title: 'Route optimization', text: 'Courier routes built from order coordinates, geocoding and real road times (OSRM).' },
-    { icon: '✦', title: 'Marketing & campaigns', text: 'Discount campaigns, offers and launches measured against real sales data.' },
-    { icon: '▶', title: 'AI video ads', text: 'Vertical ads rendered in code with Remotion and Saudi-voiced with ElevenLabs.' },
-  ],
-}
-
-export const VIDEOS = [
-  { src: '/media/litter-jinko-best-friends-ad.mp4', poster: '/media/litter-jinko-best-friends-ad.jpg', title: 'Litter section tour', meta: '31s · real store, phone capture · ElevenLabs voice' },
-  { src: '/media/dosti-cat-mix-ad.mp4', poster: '/media/dosti-cat-mix-ad.jpg', title: 'Dosti Cat Mix launch', meta: '30s · POV shopping · ElevenLabs voice' },
+export const WORK: Work[] = [
+  {
+    title: 'Madar — Booking & Operations SaaS',
+    kind: 'Backend',
+    role: 'Founder · Lead developer',
+    text: 'Multi-tenant platform for salons, clinics, car washes and groomers: online booking, payments, scheduling, invoicing. Upgraded to Laravel 13, security-hardened, CI on every push.',
+    stack: ['Laravel 13', 'PHP 8.3', 'MySQL', 'Sanctum', 'GitHub Actions'],
+    soon: true,
+    featured: true,
+  },
+  {
+    title: 'Cat Shoo — Live pet-supplies store',
+    kind: 'E-commerce',
+    role: 'Store developer & operations',
+    text: 'I run the store on Shopify: theme changes, catalog & SEO via the Admin API, local couriers and national shipping, campaigns and AI video ads.',
+    stack: ['Shopify', 'Liquid', 'Admin GraphQL', 'Remotion', 'ElevenLabs'],
+    img: '/media/work/catshoo-store.webp',
+    live: 'https://catshoop1.com',
+    featured: true,
+  },
+  {
+    title: 'Cat Shoop Grooming — Booking system',
+    kind: 'Backend',
+    role: 'Backend developer',
+    text: 'Booking website for a mobile pet-grooming service in Riyadh: services, appointments and customer requests in Arabic.',
+    stack: ['Laravel', 'MySQL', 'Booking engine'],
+    img: '/media/work/catshoop-grooming.webp',
+    live: 'https://www.catshoopgrooming.com/',
+    featured: true,
+  },
+  {
+    title: 'Al-Ehsan Store — Multi-vendor marketplace',
+    kind: 'E-commerce',
+    role: 'Developer',
+    text: 'Online marketplace with vendor stores, featured products, offers and checkout in SAR.',
+    stack: ['Laravel', 'Marketplace', 'Payments'],
+    img: '/media/work/alehsan-store.webp',
+    live: 'https://www.alehsanstore.com/',
+  },
+  {
+    title: 'Reach Academy — E-learning platform',
+    kind: 'Web',
+    role: 'Developer',
+    text: 'Course platform with categories, instructors, enrolment and student accounts.',
+    stack: ['Laravel', 'LMS'],
+    img: '/media/work/reach-academy.webp',
+    live: 'https://academy.reach369.com/',
+  },
+  {
+    title: 'Eton Institute — Language institute',
+    kind: 'Web',
+    role: 'Developer',
+    text: 'Bilingual site and course catalog for a language institute: English, Chinese, translation and international licences.',
+    stack: ['Laravel', 'Courses', 'Arabic / English'],
+    img: '/media/work/eton-institute.webp',
+    live: 'https://www.etonyemen.com/',
+  },
+  {
+    title: 'Al-Amjad International Schools',
+    kind: 'Web',
+    role: 'Developer',
+    text: 'School website with news, announcements, activities and media.',
+    stack: ['CMS', 'News', 'Media'],
+    img: '/media/work/alamjad-schools.webp',
+    live: 'https://alamjad.edu.ye/',
+  },
+  {
+    title: 'SmartHR — HR & projects system',
+    kind: 'Backend',
+    role: 'Developer',
+    text: 'Company dashboard: employees, clients, projects, tasks, leads, payroll and revenue reports.',
+    stack: ['Laravel', 'Blade', 'MySQL'],
+    img: '/media/work/smarthr.webp',
+    code: 'https://github.com/SakhrWahib/Laravel-Smarthr',
+  },
+  {
+    title: 'School Management System',
+    kind: 'Backend',
+    role: 'Developer',
+    text: 'Admin, teacher and student dashboards: users, departments, subjects, invoices and statistics.',
+    stack: ['Laravel', 'MySQL', 'Roles'],
+    img: '/media/work/school-system.webp',
+    code: 'https://github.com/SakhrWahib/school_system',
+  },
+  {
+    title: 'DentCare — Clinic appointments',
+    kind: 'Web',
+    role: 'Developer',
+    text: 'Dental clinic website with online appointment booking, in Arabic.',
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    img: '/media/work/dentcare.webp',
+    code: 'https://github.com/SakhrWahib/Appointment_DentCare',
+  },
 ]
 
 export const EXPERIENCE = [
@@ -55,33 +175,54 @@ export const EXPERIENCE = [
     when: 'Now',
     role: 'Backend & E-commerce Engineer',
     org: 'Cat Shoo · Riyadh',
-    text: 'Own the store’s engineering and operations: Shopify theme, catalog automation via Admin GraphQL, courier routing, shipping integrations and AI-produced campaigns.',
+    text: 'Own the store’s engineering and operations on Shopify: theme, catalog automation, shipping & couriers, campaigns and AI video ads.',
   },
   {
     when: 'Ongoing',
     role: 'Founder & Lead Developer',
     org: 'Madar — booking SaaS',
-    text: 'Designed and built a multi-tenant Laravel platform end-to-end: architecture, security hardening, Laravel 13 upgrade and CI.',
+    text: 'Designed and built a multi-tenant Laravel platform end-to-end, from architecture to CI.',
   },
   {
     when: 'Earlier',
     role: 'Backend Developer & System Analyst · Freelance',
     org: 'Companies and individual clients',
-    text: 'Delivered web applications and APIs in PHP/Laravel and Node.js with responsive front-ends (Bootstrap, jQuery); analysed requirements and optimised systems for performance.',
+    text: 'Delivered web apps, marketplaces, school and learning platforms and APIs with PHP/Laravel and Node.js; analysed requirements and optimised systems.',
   },
 ]
 
-export const AI = [
-  { title: 'Claude Code as a pair engineer', text: 'Plan, implement, review and test with an AI agent — I own the architecture and every line that ships.' },
-  { title: 'Commerce automation', text: 'AI-driven workflows on top of the Shopify Admin API for catalog, SEO and order operations.' },
-  { title: 'Media pipeline', text: 'Script → voice (ElevenLabs) → word timing (Whisper) → scenes (Remotion / React) → render.' },
+export const EDUCATION = [
+  { title: 'B.Sc. Computer Information Systems', org: 'University of Azal for Science & Technology · Very Good', year: '2023', img: '/media/certs/azal-bachelor.webp' },
+  { title: 'Web Design Diploma', org: 'New Horizons · 110 hours · Very Good', year: '2021' },
 ]
 
-export const STACK = [
-  { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'REST APIs', 'Sanctum', 'PHPUnit'] },
-  { group: 'Data', items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB'] },
+export type Cert = { title: string; org: string; year: string; img: string; group: 'Laravel' | 'Engineering' | 'Frontend' }
+
+export const CERTS: Cert[] = [
+  { title: 'Laravel Additional Security', org: 'Infosec · Coursera', year: '2025', img: '/media/certs/infosec-laravel-security.webp', group: 'Laravel' },
+  { title: 'Laravel Multi Authentication & Authorization', org: 'Udemy', year: '2024', img: '/media/certs/udemy-laravel-auth.webp', group: 'Laravel' },
+  { title: 'Laravel Real-time: Pusher, WebSockets, Echo', org: 'Udemy', year: '2024', img: '/media/certs/udemy-laravel-realtime.webp', group: 'Laravel' },
+  { title: 'Laravel RESTful APIs', org: 'Udemy', year: '2024', img: '/media/certs/udemy-laravel-rest.webp', group: 'Laravel' },
+  { title: 'Laravel — Level 2 (21.5 h)', org: 'Udemy', year: '2025', img: '/media/certs/udemy-laravel-l2.webp', group: 'Laravel' },
+  { title: 'Laravel 8 from Scratch', org: 'KorsatCode', year: '2024', img: '/media/certs/korsat-laravel8.webp', group: 'Laravel' },
+  { title: 'Introduction to DevOps', org: 'IBM · Coursera', year: '2025', img: '/media/certs/ibm-devops.webp', group: 'Engineering' },
+  { title: 'Introduction to Software Engineering', org: 'IBM · Coursera', year: '2025', img: '/media/certs/ibm-software-eng.webp', group: 'Engineering' },
+  { title: 'Agile Development and Scrum', org: 'IBM · Coursera', year: '2025', img: '/media/certs/ibm-agile.webp', group: 'Engineering' },
+  { title: 'System Analysis', org: 'KorsatCode', year: '2024', img: '/media/certs/korsat-system-analysis.webp', group: 'Engineering' },
+  { title: 'The Complete React Guide (48 h)', org: 'Udemy', year: '2024', img: '/media/certs/udemy-react.webp', group: 'Frontend' },
+  { title: 'Python', org: 'Sana’a University training centre', year: '', img: '/media/certs/python-sanaa.webp', group: 'Engineering' },
+]
+
+export const SKILLS = [
+  { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'REST APIs', 'Sanctum', 'WebSockets', 'PHPUnit'] },
+  { group: 'Databases', items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB'] },
+  { group: 'E-commerce', items: ['Shopify (Liquid, Admin API)', 'Salla', 'Zid', 'Shipping & payments'] },
   { group: 'DevOps', items: ['Docker', 'GitHub Actions', 'Nginx', 'Linux', 'Cloudflare'] },
-  { group: 'Commerce', items: ['Shopify Liquid', 'Admin GraphQL', 'Salla', 'Zid'] },
-  { group: 'Frontend', items: ['React (familiar)', 'TypeScript', 'Tailwind', 'Vite'] },
-  { group: 'AI', items: ['Claude Code', 'ElevenLabs', 'Whisper', 'Remotion'] },
+  { group: 'Frontend', items: ['React', 'TypeScript', 'Tailwind', 'Bootstrap', 'jQuery'] },
+  { group: 'AI tooling', items: ['Claude Code', 'ElevenLabs', 'Whisper', 'Remotion'] },
+]
+
+export const VIDEOS = [
+  { src: '/media/litter-jinko-best-friends-ad.mp4', poster: '/media/litter-jinko-best-friends-ad.jpg', title: 'Litter section tour · 31s' },
+  { src: '/media/dosti-cat-mix-ad.mp4', poster: '/media/dosti-cat-mix-ad.jpg', title: 'Dosti Cat Mix launch · 30s' },
 ]

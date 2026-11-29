@@ -9,11 +9,5 @@ export default defineConfig({
   build: {
     target: 'es2022',
     cssMinify: true,
-    rollupOptions: {
-      output: {
-        // three.js is loaded lazily in its own chunk so the first paint stays light
-        manualChunks: (id) => (id.includes('node_modules/three') ? 'three' : undefined),
-      },
-    },
   },
 })
