@@ -26,13 +26,12 @@ import {
   WebGLRenderer,
   type Material,
 } from 'three'
-import { siLaravel, siReact } from 'simple-icons'
 
 /**
- * Hero scene — a holographic "system": podium → light beam → dotted globe, orbit rings,
- * glass Laravel / React cards and floating code panels.
- * Intro (first ~3s): floor lights up from the bottom, podium rims ignite, the beam rises,
- * globe dots assemble, rings draw, cards fly in. Then ambient motion + light mouse parallax.
+ * Hero scene — a holographic "system": a drifting node network (plexus) on the floor,
+ * podium → light beam → dotted globe, orbit rings and floating code panels.
+ * Intro (first ~3s): the network lights up from the viewer into depth, podium rims ignite,
+ * the beam rises, globe dots assemble, rings draw, panels fly in. Then ambient motion + parallax.
  */
 
 const INTRO_KEY = 'sw-intro-seen'
@@ -46,34 +45,30 @@ const floorVert = /* glsl */ `
   void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
 `
 const floorFrag = /* glsl */ `
-  uniform float uTime; uniform float uIn;
+  uniform float uIn;
   varying vec3 vW;
-  float line(float x, float w){ float d = abs(fract(x) - 0.5); return smoothstep(w, 0.0, 0.5 - d); }
   void main(){
-    vec2 g = vW.xz * 0.9;
-    g.y += uTime * 0.25;
-    float l = max(line(g.x, 0.025), line(g.y, 0.025));
-    float r = length(vW.xz);
-    float fadeFar = smoothstep(26.0, 6.0, r);
-    float under = smoothstep(5.5, 0.0, r);
-    float front = mix(16.0, -30.0, uIn);            // sweeps from the viewer into depth
-    float reveal = smoothstep(front - 2.0, front + 2.0, vW.z);
-    vec3 col = vec3(0.13, 0.55, 0.95) * l * 0.3 * fadeFar + vec3(0.12, 0.38, 0.95) * under * under * 0.35;
-    gl_FragColor = vec4(col * reveal * uIn, 1.0);
+    float under = smoothstep(5.5, 0.0, length(vW.xz));
+    gl_FragColor = vec4(vec3(0.12, 0.38, 0.95) * under * under * 0.35 * uIn, 1.0);
   }
 `
 
-const stripFrag = /* glsl */ `
-  uniform float uTime; uniform float uIn; uniform float uSeed;
-  varying vec2 vUv;
+/* plexus network: positions and per-vertex alpha are updated on the CPU each frame */
+const netPointVert = /* glsl */ `
+  attribute float aA; attribute float aSeed;
+  uniform float uTime; uniform float uPixelRatio;
+  varying float vA;
   void main(){
-    float across = smoothstep(0.5, 0.0, abs(vUv.y - 0.5));
-    float drawn = step(vUv.x, uIn);
-    float pulse = smoothstep(0.12, 0.0, abs(fract(uTime * 0.12 + uSeed) - vUv.x));
-    float a = across * drawn * (0.35 + 0.9 * pulse) * smoothstep(1.0, 0.7, vUv.x);
-    gl_FragColor = vec4(vec3(0.15, 0.6, 1.0) * a, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position,1.0);
+    gl_Position = projectionMatrix * mv;
+    float hub = step(0.86, aSeed);
+    vA = aA * (0.6 + 0.4 * sin(uTime * 1.4 + aSeed * 40.0)) * (1.0 + hub * 0.6);
+    gl_PointSize = (3.2 + hub * 3.2) * uPixelRatio * (12.0 / -mv.z);
   }
 `
+const netPointFrag = /* glsl */ `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float c = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.4, 0.78, 1.0) * c * c * 1.7 * vA, 1.0); }`
+const netLineVert = /* glsl */ `attribute float aA; varying float vA; void main(){ vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`
+const netLineFrag = /* glsl */ `varying float vA; void main(){ gl_FragColor = vec4(vec3(0.22, 0.56, 1.0) * vA * 0.9, 1.0); }`
 
 const bodyVert = /* glsl */ `
   varying vec3 vN; varying vec3 vV;
@@ -195,26 +190,12 @@ const add = {
 /* ---------- overlays (DOM, positioned by projection) */
 
 // `mid`: only between 1024 and 1279px — on xl the About card takes that side, on phones there is no room
-type Overlay = { id: string; kind: 'brand' | 'code'; pos: [number, number, number]; at: number; mid?: boolean }
+type Overlay = { id: string; pos: [number, number, number]; at: number; mid?: boolean }
 const OVERLAYS: Overlay[] = [
-  { id: 'laravel', kind: 'brand', pos: [-1.05, 4.65, 0.35], at: 1.9 },
-  { id: 'react', kind: 'brand', pos: [1.08, 4.8, -0.1], at: 2.05 },
-  { id: 'code-tag', kind: 'code', pos: [-2.45, 1.75, 0.9], at: 2.15 },
-  { id: 'code-api', kind: 'code', pos: [2.55, 3.3, -0.3], at: 2.25, mid: true },
-  { id: 'code-db', kind: 'code', pos: [3.05, 1.45, 0.8], at: 2.35, mid: true },
+  { id: 'code-tag', pos: [-2.15, 1.5, 0.9], at: 2.15 },
+  { id: 'code-api', pos: [2.55, 3.3, -0.3], at: 2.25, mid: true },
+  { id: 'code-db', pos: [3.05, 1.45, 0.8], at: 2.35, mid: true },
 ]
-
-function BrandCard({ id }: { id: string }) {
-  const icon = id === 'laravel' ? siLaravel : siReact
-  return (
-    <div className={`holo-card holo-${id}`}>
-      <svg viewBox="0 0 24 24" fill={`#${icon.hex}`} aria-hidden="true">
-        <path d={icon.path} />
-      </svg>
-      <span>{icon.title}</span>
-    </div>
-  )
-}
 
 const CODE: Record<string, { title: string; lines: [string, string][] }> = {
   'code-api': { title: 'routes/api.php', lines: [['k', 'Route::apiResource'], ['s', "('orders', OrderController)"], ['f', '->middleware(auth:sanctum)']] },
@@ -347,19 +328,75 @@ export default function Scene() {
     floor.rotation.x = -Math.PI / 2
     scene.add(floor)
 
-    // light strips on the floor, drawing in from the bottom corners
-    ;[
-      [-5.6, 4.6, 0.42, 0.13, 1],
-      [-4.3, 6.3, 0.28, 0.61, 1],
-      [5.6, 4.9, -0.38, 0.37, -1],
-      [4.2, 6.7, -0.22, 0.83, -1],
-    ].forEach(([x, z, rot, seed, dir]) => {
-      const m = new Mesh(new PlaneGeometry(9, 0.07), new ShaderMaterial({ uniforms: { ...U, uSeed: { value: seed } }, vertexShader: uvVert, fragmentShader: stripFrag, ...add, side: DoubleSide }))
-      m.rotation.set(-Math.PI / 2, 0, rot)
-      m.position.set(x, 0.01, z)
-      m.scale.x = dir
-      scene.add(m)
-    })
+    // node network across the floor, wider toward the horizon to fill the perspective
+    const NN = small() ? 90 : 160
+    const nBase = new Float32Array(NN * 3)
+    const nPh = new Float32Array(NN * 2)
+    const nSeed = new Float32Array(NN)
+    for (let n = 0; n < NN; ) {
+      const z = -22 + Math.random() * 29
+      const x = (Math.random() * 2 - 1) * (6 + (7 - z) * 0.5) * (small() ? 0.6 : 1)
+      if (Math.hypot(x, z) < 4.2) continue
+      nBase.set([x, 0, z], n * 3)
+      nPh.set([Math.random() * 6.28, Math.random() * 6.28], n * 2)
+      nSeed[n] = Math.random()
+      n++
+    }
+    const nPos = new Float32Array(NN * 3)
+    const nA = new Float32Array(NN)
+    const nodeGeo = new BufferGeometry()
+    nodeGeo.setAttribute('position', new BufferAttribute(nPos, 3))
+    nodeGeo.setAttribute('aA', new BufferAttribute(nA, 1))
+    nodeGeo.setAttribute('aSeed', new BufferAttribute(nSeed, 1))
+    nodeGeo.boundingSphere = new Sphere(new Vector3(0, 0, -7), 30)
+    scene.add(new Points(nodeGeo, new ShaderMaterial({ uniforms: U, vertexShader: netPointVert, fragmentShader: netPointFrag, ...add })))
+    const MAXL = NN * 6
+    const lPos = new Float32Array(MAXL * 6)
+    const lA = new Float32Array(MAXL * 2)
+    const lineGeo = new BufferGeometry()
+    lineGeo.setAttribute('position', new BufferAttribute(lPos, 3))
+    lineGeo.setAttribute('aA', new BufferAttribute(lA, 1))
+    lineGeo.boundingSphere = nodeGeo.boundingSphere
+    scene.add(new LineSegments(lineGeo, new ShaderMaterial({ uniforms: U, vertexShader: netLineVert, fragmentShader: netLineFrag, ...add })))
+    const LINK = 2.8
+    const smooth = (a: number, b: number, x: number) => {
+      const k = Math.min(1, Math.max(0, (x - a) / (b - a)))
+      return k * k * (3 - 2 * k)
+    }
+    const updateNet = (t: number, uIn: number) => {
+      const front = 16 - 46 * uIn // sweeps from the viewer into depth
+      for (let i = 0; i < NN; i++) {
+        const x = nBase[i * 3] + Math.sin(t * 0.13 + nPh[i * 2]) * 0.75
+        const z = nBase[i * 3 + 2] + Math.cos(t * 0.11 + nPh[i * 2 + 1]) * 0.75
+        nPos[i * 3] = x
+        nPos[i * 3 + 1] = -0.1 + 0.5 * Math.sin(x * 0.3 + t * 0.35) * Math.cos(z * 0.24 - t * 0.27)
+        nPos[i * 3 + 2] = z
+        nA[i] = smooth(front - 2, front + 2, z) * smooth(-23, -10, z)
+      }
+      let c = 0
+      for (let i = 0; i < NN && c < MAXL; i++) {
+        if (nA[i] < 0.01) continue
+        for (let j = i + 1; j < NN && c < MAXL; j++) {
+          const dx = nPos[i * 3] - nPos[j * 3]
+          const dz = nPos[i * 3 + 2] - nPos[j * 3 + 2]
+          if (Math.abs(dx) > LINK || Math.abs(dz) > LINK) continue
+          const dy = nPos[i * 3 + 1] - nPos[j * 3 + 1]
+          const dist = Math.sqrt(dx * dx + dy * dy + dz * dz)
+          if (dist > LINK) continue
+          const a = (1 - dist / LINK) * Math.min(nA[i], nA[j])
+          if (a < 0.01) continue
+          lPos.set([nPos[i * 3], nPos[i * 3 + 1], nPos[i * 3 + 2], nPos[j * 3], nPos[j * 3 + 1], nPos[j * 3 + 2]], c * 6)
+          lA[c * 2] = a
+          lA[c * 2 + 1] = a
+          c++
+        }
+      }
+      lineGeo.setDrawRange(0, c * 2)
+      nodeGeo.attributes.position.needsUpdate = true
+      nodeGeo.attributes.aA.needsUpdate = true
+      lineGeo.attributes.position.needsUpdate = true
+      lineGeo.attributes.aA.needsUpdate = true
+    }
 
     // podium
     const podium = new Group()
@@ -521,6 +558,7 @@ export default function Scene() {
       U.uIgnite.value = ease((t - 0.55) / 0.7)
       U.uBeam.value = ease((t - 0.95) / 0.7)
       U.uAssemble.value = Math.min(1.5, Math.max(0, (t - 1.05) / 1.1))
+      updateNet(t, U.uIn.value)
       rimMats.forEach((m, i) => (m.opacity = ease((t - 0.55 - i * 0.12) / 0.5) * 0.95))
       gridMat.opacity = ease((t - 1.7) / 0.8) * 0.16
       podium.scale.setScalar(0.9 + 0.1 * ease((t - 0.4) / 0.8))
@@ -588,7 +626,7 @@ export default function Scene() {
     <div ref={host} className="hero-scene" aria-hidden="true">
       {OVERLAYS.map((o, i) => (
         <div key={o.id} ref={(d) => void (ovRefs.current[i] = d)} className={`overlay ${o.mid ? 'mid-only' : ''}`} style={{ opacity: 0 }}>
-          {o.kind === 'brand' ? <BrandCard id={o.id} /> : <CodePanel id={o.id} />}
+          <CodePanel id={o.id} />
         </div>
       ))}
     </div>

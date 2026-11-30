@@ -1,5 +1,31 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
-import { siClaude, siDocker, siGithub, siLaravel, siMysql, siPhp, siReact, siShopify, siTailwindcss } from 'simple-icons'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
+import {
+  siBootstrap,
+  siClaude,
+  siCss,
+  siDocker,
+  siGit,
+  siGithub,
+  siGraphql,
+  siHtml5,
+  siJavascript,
+  siJquery,
+  siKubernetes,
+  siLaravel,
+  siMongodb,
+  siMysql,
+  siNodedotjs,
+  siPhp,
+  siPostgresql,
+  siPostman,
+  siReact,
+  siRedis,
+  siSass,
+  siShopify,
+  siSqlite,
+  siTailwindcss,
+  type SimpleIcon,
+} from 'simple-icons'
 import { CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
 
 const Scene = lazy(() => import('./Scene'))
@@ -162,13 +188,64 @@ function Nav() {
 
 /* ---------------- hero */
 
-const STACK_BAR = [siLaravel, siReact, siPhp, siMysql, siDocker, siTailwindcss, siShopify, siGithub, siClaude]
-const lightHex = (hex: string) => (['181717', '000000'].includes(hex) ? 'e6edf7' : hex)
+type Tech = { name: string; hex: string; path?: string; text?: string }
+const si = (i: SimpleIcon, name = i.title): Tech => ({ name, hex: i.hex, path: i.path })
+const VSCODE =
+  'M23.15 2.587 18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z'
+const STACK: { group: string; items: Tech[] }[] = [
+  { group: 'Backend', items: [si(siPhp), si(siLaravel), si(siNodedotjs), { name: 'C#', hex: 'a179dc', text: 'C#' }] },
+  { group: 'Frontend', items: [si(siReact), si(siJavascript), si(siHtml5, 'HTML'), si(siCss), si(siSass, 'SCSS'), si(siTailwindcss, 'Tailwind'), si(siBootstrap), si(siJquery)] },
+  { group: 'Databases', items: [si(siMysql), si(siPostgresql), si(siSqlite), si(siMongodb), si(siRedis), si(siGraphql)] },
+  { group: 'E-commerce', items: [si(siShopify), { name: 'Salla', hex: 'baf3e6', text: 'سلة' }, { name: 'Zid', hex: 'b38cff', text: 'zid' }] },
+  { group: 'DevOps & Tools', items: [si(siDocker), si(siKubernetes), si(siGit), si(siGithub), si(siPostman), { name: 'VS Code', hex: '23a9f2', path: VSCODE }] },
+  { group: 'AI', items: [si(siClaude)] },
+]
+/** brand colours sit on a navy background: lift the dark ones toward white so every logo reads */
+function lift(hex: string) {
+  const n = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const lum = (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) / 255
+  const k = Math.min(0.75, Math.max(0, (0.5 - lum) * 1.5))
+  return `rgb(${n.map((c) => Math.round(c + (255 - c) * k)).join(' ')})`
+}
+
+function TechStack() {
+  const set = (dup: boolean) => (
+    <div className="stack-set" aria-hidden={dup || undefined}>
+      {STACK.map((g) => (
+        <Fragment key={g.group}>
+          <span className="stack-group">{g.group}</span>
+          {g.items.map((t) => (
+            <div key={t.name} className="stack-item" style={{ ['--c' as string]: lift(t.hex) }}>
+              <span className="stack-tile">
+                {t.path ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={t.path} />
+                  </svg>
+                ) : (
+                  <b className={t.text === 'zid' ? 'font-display' : ''}>{t.text}</b>
+                )}
+              </span>
+              <span className="stack-name">{t.name}</span>
+            </div>
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  )
+  return (
+    <div className="stack-marquee min-w-0 flex-1">
+      <div className="stack-track">
+        {set(false)}
+        {set(true)}
+      </div>
+    </div>
+  )
+}
 
 function Hero() {
   const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` })
-  const [lead, tail] = PROFILE.summary.split(' I can ')
-  const rest = `I can ${tail}`
+  const [lead, ...more] = PROFILE.summary.split(/(?<=\.)\s/)
+  const rest = more.join(' ')
   return (
     <section id="top" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,#020617_0%,rgb(2_6_23/0.8)_32%,rgb(2_6_23/0)_55%)] lg:block" />
@@ -193,6 +270,7 @@ function Hero() {
           </p>
           <p style={d(2300)} className="hero-in mt-5 max-w-lg leading-relaxed text-slate-400">
             {lead}
+            <span className="xl:hidden"> {rest}</span>
           </p>
           <div style={d(2450)} className="hero-in mt-8 flex flex-wrap gap-3">
             <a href="#work" className="btn btn-primary !rounded-xl">
@@ -217,16 +295,8 @@ function Hero() {
               <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={40} height={40} className="h-10 w-10 rounded-xl object-cover ring-1 ring-blue-400/40" />
               <h2 className="font-display text-lg font-semibold">About Me</h2>
             </div>
-            <p className="mt-4 text-[13px] leading-relaxed text-slate-300">{rest}</p>
-            <div className="my-4 h-px bg-blue-400/15" />
-            <ul className="space-y-2.5 text-[13px] text-slate-200">
-              {['Laravel & PHP backends', 'Shopify \u00b7 Salla \u00b7 Zid stores', 'Store operations end-to-end', 'AI-assisted development'].map((x) => (
-                <li key={x} className="flex items-center gap-2.5">
-                  <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-cyan/90 text-ink [&>svg]:m-0 [&>svg]:h-3 [&>svg]:w-3">{I.check}</span>
-                  {x}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 font-display text-[13px] font-semibold text-cyan-300">{PROFILE.bioTitle}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-slate-300">{rest}</p>
           </div>
         </aside>
 
@@ -239,16 +309,7 @@ function Hero() {
               <div className="text-xs text-mute">Technologies I work with</div>
             </div>
             <div className="hidden h-10 w-px bg-blue-400/20 sm:block" />
-            <div className="tech-bar flex-1 sm:justify-between">
-              {STACK_BAR.map((ic) => (
-                <div key={ic.slug} className="tech-item">
-                  <svg viewBox="0 0 24 24" fill={`#${lightHex(ic.hex)}`} aria-hidden="true">
-                    <path d={ic.path} />
-                  </svg>
-                  {ic.title === 'Tailwind CSS' ? 'Tailwind' : ic.title}
-                </div>
-              ))}
-            </div>
+            <TechStack />
           </div>
         </div>
       </div>

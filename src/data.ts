@@ -9,8 +9,9 @@ export const PROFILE = {
   title: 'Senior Backend Developer',
   focus: 'E-commerce Systems',
   location: 'Riyadh, Saudi Arabia',
+  bioTitle: 'Backend Developer | Laravel & E-commerce Systems',
   summary:
-    'Backend developer with 4+ years building Laravel systems and APIs — and the rare part: I also build, integrate and run real e-commerce stores on Shopify, Salla and Zid. I can join a software team as a backend engineer, an e-commerce company as a store developer, or own a store’s operations end-to-end.',
+    'Backend Developer with 4 years of experience building Laravel applications, REST APIs, and scalable web systems. Hands-on experience developing, integrating, and managing real e-commerce stores using Shopify, Salla, and Zid. Combining backend engineering expertise with practical e-commerce operations to build reliable technical solutions that support business growth.',
   facts: [
     { k: 'Experience', v: '4+ years' },
     { k: 'Core', v: 'PHP · Laravel · REST APIs' },
@@ -214,11 +215,11 @@ export const CERTS: Cert[] = [
 ]
 
 export const SKILLS = [
-  { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'REST APIs', 'Sanctum', 'WebSockets', 'PHPUnit'] },
-  { group: 'Databases', items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB'] },
+  { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'C#', 'REST APIs', 'Sanctum', 'WebSockets', 'PHPUnit'] },
+  { group: 'Databases', items: ['MySQL', 'PostgreSQL', 'SQLite', 'MongoDB', 'Redis', 'GraphQL'] },
   { group: 'E-commerce', items: ['Shopify (Liquid, Admin API)', 'Salla', 'Zid', 'Shipping & payments'] },
-  { group: 'DevOps', items: ['Docker', 'GitHub Actions', 'Nginx', 'Linux', 'Cloudflare'] },
-  { group: 'Frontend', items: ['React', 'TypeScript', 'Tailwind', 'Bootstrap', 'jQuery'] },
+  { group: 'DevOps & Tools', items: ['Docker', 'Kubernetes', 'Git', 'GitHub Actions', 'Postman', 'VS Code', 'Nginx', 'Linux'] },
+  { group: 'Frontend', items: ['React', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Tailwind', 'Bootstrap', 'jQuery'] },
   { group: 'AI tooling', items: ['Claude Code', 'ElevenLabs', 'Whisper', 'Remotion'] },
 ]
 
