@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
+import { siClaude, siDocker, siGithub, siLaravel, siMysql, siPhp, siReact, siShopify, siTailwindcss } from 'simple-icons'
 import { CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
 
 const Scene = lazy(() => import('./Scene'))
@@ -103,6 +104,21 @@ const OFFER_ICON: Record<string, ReactNode> = {
 
 /* ---------------- nav */
 
+function Logo() {
+  return (
+    <svg viewBox="0 0 40 40" className="h-9 w-9" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#22d3ee" />
+          <stop offset="1" stopColor="#2563eb" />
+        </linearGradient>
+      </defs>
+      <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="url(#lg)" strokeOpacity="0.45" />
+      <path d="M27 13.5c-1.6-2-4-3-6.8-3-4 0-6.9 2.2-6.9 5.1 0 6.6 13.6 3.4 13.6 9.6 0 3-3 5.3-7 5.3-2.9 0-5.5-1.1-7.1-3.2" fill="none" stroke="url(#lg)" strokeWidth="3.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function Nav() {
   const [solid, setSolid] = useState(false)
   useEffect(() => {
@@ -112,26 +128,32 @@ function Nav() {
     return () => window.removeEventListener('scroll', on)
   }, [])
   const links = [
-    ['services', 'Services'],
-    ['work', 'Work'],
+    ['top', 'Home'],
+    ['services', 'About'],
     ['experience', 'Experience'],
+    ['work', 'Projects'],
     ['certificates', 'Certificates'],
   ]
   return (
     <header className={`fixed inset-x-0 top-0 z-50 px-4 transition-all duration-500 ${solid ? 'py-3' : 'py-5'}`}>
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-2.5 transition-all duration-500 ${solid ? 'glass' : ''}`}>
-        <a href="#top" className="font-display text-lg font-semibold tracking-tight">
-          Sakhr<span className="gradient-text">.</span>
+      <nav className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-2 transition-all duration-500 ${solid ? 'glass' : ''}`}>
+        <a href="#top" className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight">
+          <Logo />
+          {PROFILE.name}
         </a>
-        <div className="hidden items-center gap-7 text-sm text-mute md:flex">
-          {links.map(([id, label]) => (
-            <a key={id} className="transition hover:text-white" href={`#${id}`}>
+        <div className="hidden items-center gap-1 text-sm text-slate-300 md:flex">
+          {links.map(([id, label], i) => (
+            <a key={id} href={`#${id}`} className={`relative rounded-xl px-4 py-2 transition hover:text-white ${i === 0 ? 'bg-blue-500/10 text-white ring-1 ring-blue-400/30' : ''}`}>
               {label}
+              {i === 0 ? <span className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-cyan shadow-[0_0_8px_#22d3ee]" /> : null}
             </a>
           ))}
         </div>
-        <a href="#contact" className="btn btn-primary !px-4 !py-2 text-sm">
+        <a href="#contact" className="btn btn-ghost !rounded-xl !px-4 !py-2 text-sm">
           Contact
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z" />
+          </svg>
         </a>
       </nav>
     </header>
@@ -140,53 +162,96 @@ function Nav() {
 
 /* ---------------- hero */
 
+const STACK_BAR = [siLaravel, siReact, siPhp, siMysql, siDocker, siTailwindcss, siShopify, siGithub, siClaude]
+const lightHex = (hex: string) => (['181717', '000000'].includes(hex) ? 'e6edf7' : hex)
+
 function Hero() {
   const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` })
+  const [lead, tail] = PROFILE.summary.split(' I can ')
+  const rest = `I can ${tail}`
   return (
-    <section id="top" className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-6 pt-28 pb-14">
-      <div className="max-w-2xl">
-        <div style={d(1650)} className="hero-in mb-7 flex items-center gap-4">
-          <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={64} height={64} className="h-16 w-16 rounded-2xl object-cover ring-1 ring-cyan/30" />
-          <div>
-            <div className="font-display text-lg font-semibold">{PROFILE.name}</div>
-            <div className="mt-1 inline-flex items-center gap-2 text-sm text-mute">
-              <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
-              Open to work · {PROFILE.location}
+    <section id="top" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,#020617_0%,rgb(2_6_23/0.8)_32%,rgb(2_6_23/0)_55%)] lg:block" />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pt-32 lg:static lg:pt-36">
+        <div className="relative z-10 max-w-xl lg:max-w-[560px]">
+          <div style={d(1500)} className="hero-in mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-sm text-slate-200 backdrop-blur">
+            <span aria-hidden="true">{'\u{1F44B}'}</span> Hello, I&apos;m
+            <span className="pulse-dot ml-1 h-1.5 w-1.5 rounded-full bg-cyan" />
+          </div>
+          <h1 className="font-display font-bold tracking-[-0.035em]">
+            <span style={d(1700)} className="cine sweep block bg-[linear-gradient(95deg,#ffffff_0%,#ffffff_45%,#60a5fa_75%,#22d3ee_100%)] bg-clip-text pb-1 text-[clamp(2.8rem,6.6vw,5rem)] leading-[1.02] text-transparent">
+              {PROFILE.name}
+            </span>
+            <span style={d(1950)} className="cine mt-2 block text-[clamp(1.7rem,3.6vw,2.6rem)] leading-[1.1] font-semibold">
+              <span className="text-slate-300">Senior </span>
+              <span className="gradient-text">Backend Developer</span>
+            </span>
+          </h1>
+          <p style={d(2150)} className="hero-in mt-4 font-display text-lg font-medium text-slate-100 sm:text-xl">
+            {PROFILE.focus} <span className="text-blue-400">&bull;</span> Laravel &amp; React
+          </p>
+          <p style={d(2300)} className="hero-in mt-5 max-w-lg leading-relaxed text-slate-400">
+            {lead}
+          </p>
+          <div style={d(2450)} className="hero-in mt-8 flex flex-wrap gap-3">
+            <a href="#work" className="btn btn-primary !rounded-xl">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" />
+              </svg>
+              Explore My Work {I.arrow}
+            </a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost !rounded-xl">
+              {I.linkedin} LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <Suspense fallback={<div className="hero-scene" />}>
+          <Scene />
+        </Suspense>
+
+        <aside style={d(2600)} className="hero-in absolute top-[30%] right-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] z-10 hidden w-[290px] xl:block">
+          <div className="glass rounded-2xl p-6 shadow-[0_0_40px_-12px_rgb(37_99_235/0.6)]">
+            <div className="flex items-center gap-3">
+              <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={40} height={40} className="h-10 w-10 rounded-xl object-cover ring-1 ring-blue-400/40" />
+              <h2 className="font-display text-lg font-semibold">About Me</h2>
+            </div>
+            <p className="mt-4 text-[13px] leading-relaxed text-slate-300">{rest}</p>
+            <div className="my-4 h-px bg-blue-400/15" />
+            <ul className="space-y-2.5 text-[13px] text-slate-200">
+              {['Laravel & PHP backends', 'Shopify \u00b7 Salla \u00b7 Zid stores', 'Store operations end-to-end', 'AI-assisted development'].map((x) => (
+                <li key={x} className="flex items-center gap-2.5">
+                  <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-cyan/90 text-ink [&>svg]:m-0 [&>svg]:h-3 [&>svg]:w-3">{I.check}</span>
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+
+        <div className="hidden flex-1 lg:block" />
+
+        <div style={d(2750)} className="hero-in relative z-10 mt-2 mb-8 lg:mt-6">
+          <div className="glass flex flex-col gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-7">
+            <div className="shrink-0">
+              <div className="font-display font-semibold">Tech Stack</div>
+              <div className="text-xs text-mute">Technologies I work with</div>
+            </div>
+            <div className="hidden h-10 w-px bg-blue-400/20 sm:block" />
+            <div className="tech-bar flex-1 sm:justify-between">
+              {STACK_BAR.map((ic) => (
+                <div key={ic.slug} className="tech-item">
+                  <svg viewBox="0 0 24 24" fill={`#${lightHex(ic.hex)}`} aria-hidden="true">
+                    <path d={ic.path} />
+                  </svg>
+                  {ic.title === 'Tailwind CSS' ? 'Tailwind' : ic.title}
+                </div>
+              ))}
             </div>
           </div>
         </div>
-        <h1 className="font-display text-[clamp(2.5rem,6.2vw,4.8rem)] leading-[1] font-semibold tracking-[-0.035em]">
-          <span style={d(1850)} className="cine sweep block">
-            {PROFILE.title}
-          </span>
-          <span style={d(2150)} className="cine mt-2 block text-[0.62em] tracking-[-0.02em]">
-            <span className="text-mute">· </span>
-            <span className="gradient-text">{PROFILE.focus}</span>
-          </span>
-        </h1>
-        <p style={d(2400)} className="hero-in mt-7 text-lg leading-relaxed text-mute">
-          {PROFILE.summary}
-        </p>
-        <div style={d(2550)} className="hero-in mt-9 flex flex-wrap gap-3">
-          <a href="#work" className="btn btn-primary">
-            See my work {I.arrow}
-          </a>
-          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost">
-            {I.linkedin} LinkedIn
-          </a>
-          <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
-            {I.github} GitHub
-          </a>
-        </div>
       </div>
-      <dl style={d(2700)} className="hero-in mt-14 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-        {PROFILE.facts.map((f) => (
-          <div key={f.k} className="glass rounded-2xl px-4 py-3">
-            <dt className="font-mono text-[10px] tracking-[0.18em] text-cyan uppercase">{f.k}</dt>
-            <dd className="mt-1 text-sm font-medium text-slate-100">{f.v}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   )
 }
@@ -523,9 +588,6 @@ export default function App() {
         <span />
       </div>
       <div className="gridlines" aria-hidden="true" />
-      <Suspense fallback={null}>
-        <Scene />
-      </Suspense>
       <Nav />
       <main className="relative z-10">
         <Hero />
