@@ -527,8 +527,10 @@ export default function Scene() {
       renderer.setSize(w, h)
       camera.aspect = w / h
       if (small()) {
-        camera.clearViewOffset()
-        camBase.set(0, 3.0, 17.5)
+        // portrait: pull back so podium + rings fit the width, and push the subject into the lower half
+        const a = w / h
+        camera.setViewOffset(w, h, 0, -h * (a < 1 ? 0.25 : 0.12), w, h)
+        camBase.set(0, 3.0, 17.5 + (a < 1 ? (1 - a) * 7 : 0))
       } else {
         camera.setViewOffset(w, h, -w * 0.09, 0, w, h)
         camBase.set(0, 3.2, 13.5)
@@ -536,7 +538,8 @@ export default function Scene() {
       camera.updateProjectionMatrix()
     }
     layout()
-    window.addEventListener('resize', layout)
+    const ro = new ResizeObserver(layout)
+    ro.observe(el)
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
     const onMove = (e: PointerEvent) => {
@@ -581,11 +584,10 @@ export default function Scene() {
 
       const w = el.clientWidth
       const h = el.clientHeight
-      const spread = w < 640 ? 1.7 : w < 1024 ? 1.35 : 1 // phones: give the cards room
       OVERLAYS.forEach((o, i) => {
         const node = ovRefs.current[i]
         if (!node) return
-        v.set(o.pos[0] * spread, o.pos[1] + Math.sin(t * 0.9 + i * 1.3) * 0.06, o.pos[2]).project(camera)
+        v.set(o.pos[0], o.pos[1] + Math.sin(t * 0.9 + i * 1.3) * 0.06, o.pos[2]).project(camera)
         const k = ease((t - o.at) / 0.7)
         node.style.transform = `translate(-50%, -50%) translate(${((v.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * h + (1 - k) * 40).toFixed(1)}px)`
         node.style.opacity = String(k)
@@ -609,7 +611,7 @@ export default function Scene() {
     return () => {
       cancelAnimationFrame(raf)
       io.disconnect()
-      window.removeEventListener('resize', layout)
+      ro.disconnect()
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('visibilitychange', restart)
       scene.traverse((o) => {

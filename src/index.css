@@ -273,10 +273,11 @@ body {
 }
 
 /* ---------- hero 3D scene */
+/* phones/tablets: the scene fills the first screen behind the text, globe framed in the lower half */
 .hero-scene {
-  position: relative;
-  height: 430px;
-  margin: 0 -1.5rem;
+  position: absolute;
+  inset: -8rem -1.5rem 0; /* the whole first block: under the nav padding, edge to edge */
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -302,7 +303,7 @@ body {
   will-change: transform, opacity;
 }
 @media (max-width: 1023px) {
-  .overlay { scale: 0.62; }
+  .overlay { display: none; }
   .mid-only { display: none; }
 }
 @media (min-width: 1280px) {

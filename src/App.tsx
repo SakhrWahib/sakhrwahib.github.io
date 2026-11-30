@@ -163,7 +163,7 @@ function Nav() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 px-4 transition-all duration-500 ${solid ? 'py-3' : 'py-5'}`}>
       <nav className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-2 transition-all duration-500 ${solid ? 'glass' : ''}`}>
-        <a href="#top" className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight">
+        <a href="#top" className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight whitespace-nowrap">
           <Logo />
           {PROFILE.name}
         </a>
@@ -251,6 +251,7 @@ function Hero() {
       <div className="pointer-events-none absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,#020617_0%,rgb(2_6_23/0.8)_32%,rgb(2_6_23/0)_55%)] lg:block" />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pt-32 lg:static lg:pt-36">
+        <div className="relative flex min-h-[calc(100svh-8rem)] flex-col lg:contents">
         <div className="relative z-10 max-w-xl lg:max-w-[560px]">
           <div style={d(1500)} className="hero-in mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-sm text-slate-200 backdrop-blur">
             <span aria-hidden="true">{'\u{1F44B}'}</span> Hello, I&apos;m
@@ -260,34 +261,35 @@ function Hero() {
             <span style={d(1700)} className="cine sweep block bg-[linear-gradient(95deg,#ffffff_0%,#ffffff_45%,#60a5fa_75%,#22d3ee_100%)] bg-clip-text pb-1 text-[clamp(2.8rem,6.6vw,5rem)] leading-[1.02] text-transparent">
               {PROFILE.name}
             </span>
-            <span style={d(1950)} className="cine mt-2 block text-[clamp(1.7rem,3.6vw,2.6rem)] leading-[1.1] font-semibold">
+            <span style={d(1950)} className="cine mt-2 block text-[clamp(1.45rem,6.6vw,2.6rem)] lg:text-[clamp(1.7rem,3.6vw,2.6rem)] leading-[1.1] font-semibold">
               <span className="text-slate-300">Senior </span>
               <span className="gradient-text">Backend Developer</span>
             </span>
           </h1>
-          <p style={d(2150)} className="hero-in mt-4 font-display text-lg font-medium text-slate-100 sm:text-xl">
+          <p style={d(2150)} className="hero-in mt-4 font-display text-[clamp(0.98rem,4.4vw,1.25rem)] font-medium text-slate-100">
             {PROFILE.focus} <span className="text-blue-400">&bull;</span> Laravel &amp; React
           </p>
-          <p style={d(2300)} className="hero-in mt-5 max-w-lg leading-relaxed text-slate-400">
+          <p style={d(2300)} className="hero-in mt-4 max-w-lg lg:mt-5 leading-relaxed text-slate-400">
             {lead}
-            <span className="xl:hidden"> {rest}</span>
+            <span className="hidden lg:inline xl:hidden"> {rest}</span>
           </p>
-          <div style={d(2450)} className="hero-in mt-8 flex flex-wrap gap-3">
-            <a href="#work" className="btn btn-primary !rounded-xl">
+          <div style={d(2450)} className="hero-in mt-6 flex flex-wrap gap-2.5 sm:gap-3 lg:mt-8">
+            <a href="#work" className="btn btn-primary !rounded-xl max-sm:!px-3.5 max-sm:!text-sm">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" />
               </svg>
-              Explore My Work {I.arrow}
+              Explore My Work <span className="contents max-[380px]:hidden">{I.arrow}</span>
             </a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost !rounded-xl">
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost !rounded-xl max-sm:!px-3.5 max-sm:!text-sm">
               {I.linkedin} LinkedIn
             </a>
           </div>
         </div>
-
+        <div aria-hidden="true" className="h-[320px] shrink-0 sm:h-[420px] lg:hidden" />
         <Suspense fallback={<div className="hero-scene" />}>
           <Scene />
         </Suspense>
+        </div>
 
         <aside style={d(2600)} className="hero-in absolute top-[30%] right-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] z-10 hidden w-[290px] xl:block">
           <div className="glass rounded-2xl p-6 shadow-[0_0_40px_-12px_rgb(37_99_235/0.6)]">
@@ -301,6 +303,17 @@ function Hero() {
         </aside>
 
         <div className="hidden flex-1 lg:block" />
+
+        <div className="relative z-10 mb-4 lg:hidden">
+          <div className="glass rounded-2xl p-6">
+            <div className="flex items-center gap-3">
+              <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={40} height={40} loading="lazy" className="h-10 w-10 rounded-xl object-cover ring-1 ring-blue-400/40" />
+              <h2 className="font-display text-lg font-semibold">About Me</h2>
+            </div>
+            <p className="mt-4 font-display text-sm font-semibold text-cyan-300">{PROFILE.bioTitle}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">{rest}</p>
+          </div>
+        </div>
 
         <div style={d(2750)} className="hero-in relative z-10 mt-2 mb-8 lg:mt-6">
           <div className="glass flex flex-col gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-7">
@@ -558,9 +571,9 @@ function Certificates({ open }: { open: (src: string, title: string) => void }) 
             <p data-reveal className="mb-3 font-mono text-xs tracking-[0.2em] text-mute uppercase">
               {g}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {CERTS.filter((c) => c.group === g).map((c, i) => (
-                <button key={c.title} data-reveal style={{ ['--d' as string]: `${(i % 3) * 60}ms` }} onClick={() => open(c.img, c.title)} className="text-left">
+                <button key={c.title} data-reveal style={{ ['--d' as string]: `${(i % 3) * 60}ms` }} onClick={() => open(c.img, c.title)} className="min-w-0 text-left">
                   <Card className="flex items-center gap-4 p-3 pr-5 transition hover:-translate-y-0.5">
                     <img src={c.img} alt="" loading="lazy" decoding="async" className="h-14 w-20 shrink-0 rounded-lg bg-white object-cover object-top ring-1 ring-white/10" />
                     <div className="min-w-0">
