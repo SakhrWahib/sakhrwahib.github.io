@@ -11,7 +11,8 @@ Personal site of **Sakhr Wahib — Senior Backend Developer · E-commerce System
 
 ## Stack
 - **React 19 + TypeScript**, built with **Vite**, styled with **Tailwind CSS 4**
-- Calm animated background in pure CSS (no WebGL) — ~77 KB of JS gzipped
+- **Three.js + GLSL hero intro**: circuit traces grow from the bottom of the screen, a 3D grid flows into depth, and a system core connects Laravel, React, API and Database nodes; then it settles into ambient motion with light mouse parallax. Lazy-loaded chunk, capped pixel ratio, paused when hidden, simplified on phones, still frame for reduced motion, shorter intro on repeat visits
+- Main bundle ~78 KB gzipped; the 3D chunk loads after first paint
 - WebP images, lazy-loaded; videos with `preload="none"`
 - Deployed by **GitHub Actions** to GitHub Pages on every push to `main`
 

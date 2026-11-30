@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode, type PointerEvent } from 'react'
 import { CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
+
+const Scene = lazy(() => import('./Scene'))
 
 /* ---------------- helpers */
 
@@ -139,65 +141,52 @@ function Nav() {
 /* ---------------- hero */
 
 function Hero() {
+  const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` })
   return (
-    <section id="top" className="relative z-10 mx-auto max-w-6xl px-6 pt-32 pb-16 sm:pt-40">
-      <div className="grid items-center gap-12 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <div className="hero-in mb-7 flex items-center gap-4">
-            <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={72} height={72} className="h-[72px] w-[72px] rounded-2xl object-cover ring-1 ring-white/15" />
-            <div>
-              <div className="font-display text-xl font-semibold">{PROFILE.name}</div>
-              <div className="mt-1 inline-flex items-center gap-2 text-sm text-mute">
-                <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
-                Open to work · {PROFILE.location}
-              </div>
+    <section id="top" className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-6 pt-28 pb-14">
+      <div className="max-w-2xl">
+        <div style={d(1650)} className="hero-in mb-7 flex items-center gap-4">
+          <img src="/media/sakhr.webp" alt="Sakhr Wahib" width={64} height={64} className="h-16 w-16 rounded-2xl object-cover ring-1 ring-cyan/30" />
+          <div>
+            <div className="font-display text-lg font-semibold">{PROFILE.name}</div>
+            <div className="mt-1 inline-flex items-center gap-2 text-sm text-mute">
+              <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
+              Open to work · {PROFILE.location}
             </div>
-          </div>
-          <h1 style={{ ['--d' as string]: '80ms' }} className="hero-in font-display text-[clamp(2.5rem,6.4vw,4.9rem)] leading-[1] font-semibold tracking-[-0.035em]">
-            {PROFILE.title}
-            <span className="mt-2 block text-[0.62em] tracking-[-0.02em]">
-              <span className="text-mute">· </span>
-              <span className="gradient-text">{PROFILE.focus}</span>
-            </span>
-          </h1>
-          <p style={{ ['--d' as string]: '160ms' }} className="hero-in mt-7 max-w-2xl text-lg leading-relaxed text-mute">
-            {PROFILE.summary}
-          </p>
-          <div style={{ ['--d' as string]: '240ms' }} className="hero-in mt-9 flex flex-wrap gap-3">
-            <a href="#work" className="btn btn-primary">
-              See my work {I.arrow}
-            </a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost">
-              {I.linkedin} LinkedIn
-            </a>
-            <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
-              {I.github} GitHub
-            </a>
           </div>
         </div>
-
-        <div style={{ ['--d' as string]: '300ms' }} className="hero-in">
-          <Card className="p-7">
-            <p className="eyebrow mb-5">At a glance</p>
-            <dl className="divide-y divide-white/[0.07]">
-              {PROFILE.facts.map((f) => (
-                <div key={f.k} className="flex items-center justify-between gap-6 py-3.5">
-                  <dt className="text-sm text-mute">{f.k}</dt>
-                  <dd className="text-right font-medium">{f.v}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs">
-              {OFFERS.map((o) => (
-                <a key={o.id} href="#services" className="rounded-xl bg-white/[0.04] px-2 py-3 text-slate-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.08]">
-                  <span className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan/20 to-violet/25 text-cyan">{OFFER_ICON[o.id]}</span>
-                  {o.title.split(',')[0]}
-                </a>
-              ))}
-            </div>
-          </Card>
+        <h1 className="font-display text-[clamp(2.5rem,6.2vw,4.8rem)] leading-[1] font-semibold tracking-[-0.035em]">
+          <span style={d(1850)} className="cine sweep block">
+            {PROFILE.title}
+          </span>
+          <span style={d(2150)} className="cine mt-2 block text-[0.62em] tracking-[-0.02em]">
+            <span className="text-mute">· </span>
+            <span className="gradient-text">{PROFILE.focus}</span>
+          </span>
+        </h1>
+        <p style={d(2400)} className="hero-in mt-7 text-lg leading-relaxed text-mute">
+          {PROFILE.summary}
+        </p>
+        <div style={d(2550)} className="hero-in mt-9 flex flex-wrap gap-3">
+          <a href="#work" className="btn btn-primary">
+            See my work {I.arrow}
+          </a>
+          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost">
+            {I.linkedin} LinkedIn
+          </a>
+          <a href={LINKS.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
+            {I.github} GitHub
+          </a>
         </div>
       </div>
+      <dl style={d(2700)} className="hero-in mt-14 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+        {PROFILE.facts.map((f) => (
+          <div key={f.k} className="glass rounded-2xl px-4 py-3">
+            <dt className="font-mono text-[10px] tracking-[0.18em] text-cyan uppercase">{f.k}</dt>
+            <dd className="mt-1 text-sm font-medium text-slate-100">{f.v}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }
@@ -534,6 +523,9 @@ export default function App() {
         <span />
       </div>
       <div className="gridlines" aria-hidden="true" />
+      <Suspense fallback={null}>
+        <Scene />
+      </Suspense>
       <Nav />
       <main className="relative z-10">
         <Hero />
