@@ -4,6 +4,9 @@ export const LINKS = {
   store: 'https://catshoop1.com',
 }
 
+/** ATS-friendly CV, generated in the brain (files/documents/cv) and copied to public/ */
+export const CV_FILE = '/Sakhr-Wahib-Ali-Backend-Developer-CV.pdf'
+
 export const CONTACT = [
   { kind: 'call', label: 'Call', value: '+966 55 164 8808', href: 'tel:+966551648808' },
   { kind: 'whatsapp', label: 'WhatsApp', value: '+966 55 867 0062', href: 'https://wa.me/966558670062' },
