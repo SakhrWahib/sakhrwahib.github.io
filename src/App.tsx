@@ -10,7 +10,6 @@ import {
   siHtml5,
   siJavascript,
   siJquery,
-  siKubernetes,
   siLaravel,
   siMongodb,
   siMysql,
@@ -24,9 +23,10 @@ import {
   siShopify,
   siSqlite,
   siTailwindcss,
+  siWhatsapp,
   type SimpleIcon,
 } from 'simple-icons'
-import { CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
+import { CONTACT, CERTS, EDUCATION, EXPERIENCE, LINKS, OFFERS, PROFILE, SKILLS, VIDEOS, WORK, type Work } from './data'
 
 const Scene = lazy(() => import('./Scene'))
 
@@ -197,7 +197,7 @@ const STACK: { group: string; items: Tech[] }[] = [
   { group: 'Frontend', items: [si(siReact), si(siJavascript), si(siHtml5, 'HTML'), si(siCss), si(siSass, 'SCSS'), si(siTailwindcss, 'Tailwind'), si(siBootstrap), si(siJquery)] },
   { group: 'Databases', items: [si(siMysql), si(siPostgresql), si(siSqlite), si(siMongodb), si(siRedis), si(siGraphql)] },
   { group: 'E-commerce', items: [si(siShopify), { name: 'Salla', hex: 'baf3e6', text: 'سلة' }, { name: 'Zid', hex: 'b38cff', text: 'zid' }] },
-  { group: 'DevOps & Tools', items: [si(siDocker), si(siKubernetes), si(siGit), si(siGithub), si(siPostman), { name: 'VS Code', hex: '23a9f2', path: VSCODE }] },
+  { group: 'DevOps & Tools', items: [si(siDocker), si(siGit), si(siGithub), si(siPostman), { name: 'VS Code', hex: '23a9f2', path: VSCODE }] },
   { group: 'AI', items: [si(siClaude)] },
 ]
 /** brand colours sit on a navy background: lift the dark ones toward white so every logo reads */
@@ -625,14 +625,48 @@ function Contact() {
   return (
     <section id="contact" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-6 pt-10 pb-20">
       <div data-reveal>
-        <Card className="overflow-hidden p-10 text-center sm:p-14">
+        <Card className="overflow-hidden px-5 py-10 text-center sm:p-14">
           <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-violet/20 blur-3xl" />
           <p className="eyebrow">Let&apos;s work together</p>
           <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Backend · E-commerce · <span className="gradient-text">Store operations</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-mute">Open to full-time roles in Riyadh and remote. The fastest way to reach me is LinkedIn.</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <p className="mx-auto mt-5 max-w-xl text-mute">Open to full-time roles in Riyadh and remote. Reach me directly by phone, WhatsApp or email.</p>
+          <div className="mx-auto mt-9 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CONTACT.map((c) => (
+              <a
+                key={c.kind}
+                href={c.href}
+                target={c.kind === 'whatsapp' ? '_blank' : undefined}
+                rel={c.kind === 'whatsapp' ? 'noreferrer' : undefined}
+                className={`group flex min-w-0 items-center gap-3 rounded-2xl border ${c.kind === 'email' ? 'sm:col-span-2 lg:col-span-1' : ''} border-blue-400/20 bg-blue-500/[0.06] p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan/50 hover:bg-blue-500/10`}
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-cyan/25 to-violet/20 text-cyan ring-1 ring-cyan/30">
+                  {c.kind === 'whatsapp' ? (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                      <path d={siWhatsapp.path} />
+                    </svg>
+                  ) : c.kind === 'call' ? (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-10 6L2 7" />
+                    </svg>
+                  )}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs text-mute">{c.label}</span>
+                  <span className={`block font-medium text-slate-100 group-hover:text-white ${c.kind === 'email' ? 'text-[14px] break-all' : 'whitespace-nowrap'}`} dir="ltr">
+                    {c.value}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="btn btn-primary">
               {I.linkedin} Message me on LinkedIn
             </a>

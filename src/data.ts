@@ -4,6 +4,12 @@ export const LINKS = {
   store: 'https://catshoop1.com',
 }
 
+export const CONTACT = [
+  { kind: 'call', label: 'Call', value: '+966 55 164 8808', href: 'tel:+966551648808' },
+  { kind: 'whatsapp', label: 'WhatsApp', value: '+966 55 867 0062', href: 'https://wa.me/966558670062' },
+  { kind: 'email', label: 'Email', value: 'sakhrwahibali@gmail.com', href: 'mailto:sakhrwahibali@gmail.com' },
+] as const
+
 export const PROFILE = {
   name: 'Sakhr Wahib',
   title: 'Senior Backend Developer',
@@ -218,7 +224,7 @@ export const SKILLS = [
   { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'C#', 'REST APIs', 'Sanctum', 'WebSockets', 'PHPUnit'] },
   { group: 'Databases', items: ['MySQL', 'PostgreSQL', 'SQLite', 'MongoDB', 'Redis', 'GraphQL'] },
   { group: 'E-commerce', items: ['Shopify (Liquid, Admin API)', 'Salla', 'Zid', 'Shipping & payments'] },
-  { group: 'DevOps & Tools', items: ['Docker', 'Kubernetes', 'Git', 'GitHub Actions', 'Postman', 'VS Code', 'Nginx', 'Linux'] },
+  { group: 'DevOps & Tools', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'VS Code', 'Nginx', 'Linux'] },
   { group: 'Frontend', items: ['React', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Tailwind', 'Bootstrap', 'jQuery'] },
   { group: 'AI tooling', items: ['Claude Code', 'ElevenLabs', 'Whisper', 'Remotion'] },
 ]
