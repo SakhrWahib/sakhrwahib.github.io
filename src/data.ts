@@ -52,7 +52,7 @@ export const OFFERS = [
     points: [
       'Theme development & customisation (Shopify Liquid, Salla, Zid)',
       'Custom features, landing pages and conversion-focused product pages',
-      'Integrations: shipping carriers, payment gateways, apps & APIs',
+      'Integrations: payment gateways (Paymob, Tabby, Tamara), shipping carriers, apps & APIs',
       'Catalog automation through the Shopify Admin GraphQL API',
       'Multi-vendor marketplaces and booking systems on Laravel',
     ],
@@ -180,24 +180,56 @@ export const WORK: Work[] = [
   },
 ]
 
+/** Same roles and dates as the ATS CV (brain: files/documents/cv/gen-cv.js) — keep LinkedIn in sync */
 export const EXPERIENCE = [
   {
-    when: 'Now',
+    when: 'Aug 2025 – Present',
     role: 'Backend & E-commerce Engineer',
-    org: 'Cat Shoo · Riyadh',
-    text: 'Own the store’s engineering and operations on Shopify: theme, catalog automation, shipping & couriers, campaigns and AI video ads.',
+    org: 'Cat Shoo · Riyadh · Full-time',
+    current: true,
+    points: [
+      'Own the full technical side of a live Shopify store processing 140+ orders a day',
+      'Automate 5,000+ products and 320+ collections through the Admin GraphQL API',
+      'Payments (Paymob, Tabby, Tamara, COD), national carriers and same-day routing for 9 couriers',
+      'Ran the brand’s Salla and Zid stores before consolidating on Shopify',
+    ],
   },
   {
-    when: 'Ongoing',
-    role: 'Founder & Lead Developer',
-    org: 'Madar — booking SaaS',
-    text: 'Designed and built a multi-tenant Laravel platform end-to-end, from architecture to CI.',
+    when: 'Jul 2026 – Present',
+    role: 'Founder & Lead Backend Developer',
+    org: 'Madar — multi-tenant booking SaaS · Side project',
+    current: true,
+    points: [
+      'Multi-tenant Laravel 13 platform: booking, payments, subscriptions, ZATCA Phase 2 invoicing',
+      'Tenant isolation verified against 127 cross-tenant attack attempts — zero leaks',
+      '248 PHPUnit tests + 189 E2E checks in GitHub Actions CI on every push',
+    ],
   },
   {
-    when: 'Earlier',
-    role: 'Backend Developer & System Analyst · Freelance',
-    org: 'Companies and individual clients',
-    text: 'Delivered web apps, marketplaces, school and learning platforms and APIs with PHP/Laravel and Node.js; analysed requirements and optimised systems.',
+    when: 'Aug 2024 – Jul 2025',
+    role: 'Senior Back End Developer',
+    org: 'Control Panel Information Technology · Riyadh · On-site',
+    points: [
+      'Built scalable backend systems and admin control panels for company clients in PHP & Laravel',
+      'REST APIs for web and mobile front ends, with authentication and role-based access',
+      'Database design, query optimisation and code reviews for performance and security',
+    ],
+  },
+  {
+    when: '2022 – Jul 2024',
+    role: 'Backend Developer & System Analyst',
+    org: 'Freelance · Saudi Arabia & Yemen clients',
+    points: [
+      'Al-Ehsan multi-vendor marketplace, Reach Academy LMS and the Cat Shoop Grooming booking site',
+      'SmartHR and School Management systems with role-based dashboards',
+      'Requirements → system analysis → database design → delivery',
+    ],
+  },
+  {
+    when: '2022 – 2024',
+    role: 'Web Development Instructor · Part-time',
+    org: 'New Horizons Computer Learning Centers',
+    points: ['Trained 50+ students in PHP, MySQL, JavaScript, HTML & CSS'],
   },
 ]
 
@@ -224,9 +256,9 @@ export const CERTS: Cert[] = [
 ]
 
 export const SKILLS = [
-  { group: 'Backend', items: ['PHP', 'Laravel', 'Node.js', 'C#', 'REST APIs', 'Sanctum', 'WebSockets', 'PHPUnit'] },
+  { group: 'Backend', items: ['PHP 8', 'Laravel', 'REST APIs', 'Sanctum', 'RBAC', 'WebSockets', 'PHPUnit', 'Multi-tenant SaaS'] },
   { group: 'Databases', items: ['MySQL', 'PostgreSQL', 'SQLite', 'MongoDB', 'Redis', 'GraphQL'] },
-  { group: 'E-commerce', items: ['Shopify (Liquid, Admin API)', 'Salla', 'Zid', 'Shipping & payments'] },
+  { group: 'E-commerce', items: ['Shopify (Liquid, Admin GraphQL, Storefront API)', 'Salla', 'Zid', 'Paymob · Tabby · Tamara', 'Shipping & couriers'] },
   { group: 'DevOps & Tools', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'VS Code', 'Nginx', 'Linux'] },
   { group: 'Frontend', items: ['React', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Tailwind', 'Bootstrap', 'jQuery'] },
   { group: 'AI tooling', items: ['Claude Code', 'ElevenLabs', 'Whisper', 'Remotion'] },

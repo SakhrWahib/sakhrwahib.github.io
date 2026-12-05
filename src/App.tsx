@@ -13,7 +13,7 @@ import {
   siLaravel,
   siMongodb,
   siMysql,
-  siNodedotjs,
+  siNginx,
   siPhp,
   siPostgresql,
   siPostman,
@@ -203,7 +203,7 @@ const si = (i: SimpleIcon, name = i.title): Tech => ({ name, hex: i.hex, path: i
 const VSCODE =
   'M23.15 2.587 18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z'
 const STACK: { group: string; items: Tech[] }[] = [
-  { group: 'Backend', items: [si(siPhp), si(siLaravel), si(siNodedotjs), { name: 'C#', hex: 'a179dc', text: 'C#' }] },
+  { group: 'Backend', items: [si(siPhp), si(siLaravel), { name: 'REST APIs', hex: '38bdf8', text: 'API' }, si(siNginx)] },
   { group: 'Frontend', items: [si(siReact), si(siJavascript), si(siHtml5, 'HTML'), si(siCss), si(siSass, 'SCSS'), si(siTailwindcss, 'Tailwind'), si(siBootstrap), si(siJquery)] },
   { group: 'Databases', items: [si(siMysql), si(siPostgresql), si(siSqlite), si(siMongodb), si(siRedis), si(siGraphql)] },
   { group: 'E-commerce', items: [si(siShopify), { name: 'Salla', hex: 'baf3e6', text: 'سلة' }, { name: 'Zid', hex: 'b38cff', text: 'zid' }] },
@@ -277,7 +277,7 @@ function Hero() {
             </span>
           </h1>
           <p style={d(2150)} className="hero-in mt-4 font-display text-[clamp(0.98rem,4.4vw,1.25rem)] font-medium text-slate-100">
-            {PROFILE.focus} <span className="text-blue-400">&bull;</span> Laravel &amp; React
+            Laravel &amp; REST APIs <span className="text-blue-400">&bull;</span> Shopify · Salla · Zid
           </p>
           <p style={d(2300)} className="hero-in mt-4 max-w-lg lg:mt-5 leading-relaxed text-slate-400">
             {lead}
@@ -512,14 +512,21 @@ function ExperienceSection() {
         <ol className="relative ml-2 border-l border-white/10">
           {EXPERIENCE.map((e, i) => (
             <li key={e.role} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }} className="relative mb-5 pl-7 last:mb-0">
-              <span className={`absolute top-6 -left-[7px] h-3.5 w-3.5 rounded-full ring-4 ring-ink ${i === 0 ? 'pulse-dot bg-emerald-400' : 'bg-violet'}`} />
+              <span className={`absolute top-6 -left-[7px] h-3.5 w-3.5 rounded-full ring-4 ring-ink ${e.current ? 'pulse-dot bg-emerald-400' : 'bg-violet'}`} />
               <Card className="p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-semibold">{e.role}</h3>
                   <span className="font-mono text-[11px] tracking-widest text-gold">{e.when.toUpperCase()}</span>
                 </div>
                 <p className="mt-1 text-sm text-cyan">{e.org}</p>
-                <p className="mt-2.5 text-sm leading-relaxed text-mute">{e.text}</p>
+                <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-mute">
+                  {e.points.map((pt) => (
+                    <li key={pt} className="flex gap-2.5">
+                      <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-cyan/70" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             </li>
           ))}
